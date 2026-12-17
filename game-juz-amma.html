@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>مغامرة جزء النبأ | Juz' Amma Adventure</title>
+<meta name="description" content="Global interactive Quran memorization game for Juz' Amma (37 Surahs) with calm recitations, live Hasanat counter, voice recitation, and 5 memorization modes." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #FAF6EE; --cream-deep: #F2EBD9; --emerald: #0F6B5B; --emerald-light: #188F79;
+    --emerald-dark: #094D41; --emerald-mist: #E7F6F1; --gold: #D99B26; --gold-sun: #F5B942;
+    --gold-halo: #FFF4D1; --coral: #E06D53; --pink: #C04B7A; --pink-mist: #FDF2F8;
+    --sky: #2B85B0; --sky-mist: #E8F4FA; --ink: #1B302C; --ink-muted: #526863; --white: #FFFFFF;
+    --font-sans: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    --font-quran: "Amiri", "Traditional Arabic", "Scheherazade New", Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans); background-color: var(--cream); color: var(--ink); min-height: 100vh; overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(24,143,121,0.06) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(245,185,66,0.09) 0%, transparent 34%),
+      radial-gradient(circle at 50% 90%, rgba(15,107,91,0.05) 0%, transparent 45%),
+      url("data:image/svg+xml,%3Csvg width=%2780%27 height=%2780%27 viewBox=%270 0 80 80%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cg fill=%27none%27 stroke=%27%230F6B5B%27 stroke-opacity=%270.045%27 stroke-width=%271%27%3E%3Cpath d=%27M40 8 L48 32 L72 40 L48 48 L40 72 L32 48 L8 40 L32 32 Z%27/%3E%3Ccircle cx=%2740%27 cy=%2740%27 r=%2710%27/%3E%3C/g%3E%3C/svg%3E");
+  }
+  button, input, select { font-family: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .font-quran { font-family: var(--font-quran); line-height: 2.15; }
+  .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  /* Header */
+  header.topbar { position: sticky; top: 0; z-index: 50; background: rgba(250,246,238,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(15,107,91,0.12); }
+  .topbar-inner { height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; flex-shrink: 0; }
+  .brand-avatar { width: 44px; height: 44px; border-radius: 15px; border: 2px solid var(--gold-sun); background: var(--emerald-mist); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 24px; }
+  .brand-text { display: none; flex-direction: column; line-height: 1.25; }
+  .brand-title { font-size: 15px; font-weight: 800; color: var(--emerald); white-space: nowrap; }
+  .brand-sub { font-size: 11px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+  @media (min-width: 640px) { .brand-text { display: flex; } }
+
+  .nav-links { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .nav-btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; border-radius: 14px; border: 2px solid transparent; font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; position: relative; transition: all 0.14s ease; }
+  .nav-btn:hover { background: var(--emerald-mist); }
+  .nav-btn.active { background: var(--emerald); color: #fff; border-color: var(--emerald); box-shadow: 0 3px 10px rgba(15,107,91,0.22); }
+  .nav-btn.welcome-nav { border-color: rgba(15,107,91,0.2); background: #fff; color: var(--ink-muted); font-size: 12px; padding: 7px 11px; }
+  .nav-btn .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); border: 2px solid #fff; position: absolute; top: 3px; inset-inline-end: 3px; animation: pulse 1.6s infinite; }
+  .nav-hide-sm { display: none; }
+  .nav-hide-md { display: none; }
+  @media (min-width: 768px) { .nav-hide-sm { display: inline-flex; } }
+  @media (min-width: 960px) { .nav-hide-md { display: inline-flex; } }
+
+  .hud-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .lang-btn { display: inline-flex; align-items: center; gap: 5px; border-radius: 14px; border: 2px solid rgba(15,107,91,0.22); background: #fff; color: var(--emerald); font-size: 12px; font-weight: 800; padding: 6px 11px; white-space: nowrap; }
+  .lang-btn:hover { background: var(--emerald-mist); }
+  .streak-pill { display: none; align-items: center; gap: 4px; background: #FFF0EC; border: 1px solid rgba(224,109,83,0.28); color: #B8472F; padding: 6px 10px; border-radius: 14px; font-size: 12px; font-weight: 800; }
+  @media (min-width: 640px) { .streak-pill { display: inline-flex; } }
+  .hasanat-pill { display: flex; align-items: center; gap: 8px; border: 2px solid var(--gold-sun); background: linear-gradient(270deg, #FFF7DA 0%, #FFE7A3 100%); padding: 5px 12px; border-radius: 16px; box-shadow: 0 4px 12px rgba(217,155,38,0.2); cursor: pointer; }
+  .coin-icon { width: 28px; height: 28px; border-radius: 10px; background: linear-gradient(135deg, #F8C44F, #D99B26); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .hasanat-num { font-size: 17px; font-weight: 800; color: #7D4F00; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hasanat-lbl { font-size: 11px; font-weight: 700; color: #9A6300; }
+  .mini-bar { width: 64px; height: 4px; background: rgba(217,155,38,0.22); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .mini-bar-fill { height: 100%; background: var(--emerald); border-radius: 99px; transition: width 0.5s ease; }
+
+  /* Cards & Buttons */
+  .card { background: var(--white); border: 1px solid rgba(15,107,91,0.12); border-radius: 26px; box-shadow: 0 10px 28px -16px rgba(15,107,91,0.16), 0 3px 0 rgba(15,107,91,0.06); }
+  .card-gold { background: linear-gradient(145deg, #FFFDF5 0%, #FFF3C9 100%); border: 1px solid rgba(217,155,38,0.38); border-radius: 26px; box-shadow: 0 12px 28px -14px rgba(217,155,38,0.28), 0 3px 0 rgba(217,155,38,0.18); }
+  .btn-emerald { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(180deg, #188F79 0%, #0F6B5B 100%); color: #fff; font-weight: 800; border-radius: 16px; padding: 13px 24px; font-size: 15px; box-shadow: 0 8px 18px -8px rgba(15,107,91,0.45), 0 3px 0 #094D41; }
+  .btn-emerald:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(180deg, #F8C44F 0%, #D99B26 100%); color: #3D2800; font-weight: 800; border-radius: 16px; padding: 13px 22px; font-size: 15px; box-shadow: 0 8px 18px -8px rgba(217,155,38,0.5), 0 3px 0 #A8710F; }
+  .btn-gold:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); }
+  .btn-soft { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #fff; color: var(--ink); font-weight: 700; border: 2px solid rgba(15,107,91,0.18); border-radius: 14px; padding: 9px 14px; font-size: 13px; }
+  .btn-soft:hover:not(:disabled) { background: var(--emerald-mist); border-color: rgba(15,107,91,0.4); }
+  .btn-sky { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--sky-mist); color: #1B6082; font-weight: 800; border: 2px solid rgba(43,133,176,0.3); border-radius: 14px; padding: 9px 15px; font-size: 13px; }
+  .btn-sky:hover:not(:disabled) { background: #D7ECF7; }
+
+  main.content { padding: 20px 0 42px; min-height: calc(100vh - 150px); }
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+
+  /* Welcome & Access Code Screen */
+  .welcome-wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .lang-switch-bar { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.18); padding: 4px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.28); }
+  .lang-pill { padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; color: #fff; }
+  .lang-pill.active { background: var(--gold-sun); color: #3D2800; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+
+  .access-card { border-radius: 24px; border: 2px solid rgba(217,155,38,0.45); background: linear-gradient(145deg, #FFFDF5, #FFF6D6); padding: 20px; }
+  .code-input { width: 100%; max-width: 300px; border-radius: 16px; border: 2px solid rgba(217,155,38,0.6); background: #fff; padding: 13px 44px 13px 18px; text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 0.35em; color: var(--ink); outline: none; }
+  .code-input:focus { border-color: var(--emerald); box-shadow: 0 0 0 4px rgba(15,107,91,0.14); }
+  .code-input.err { border-color: var(--coral); box-shadow: 0 0 0 4px rgba(224,109,83,0.18); }
+
+  .gender-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 560px) { .gender-grid { grid-template-columns: repeat(2, 1fr); } }
+  .gender-card { position: relative; display: flex; align-items: center; gap: 16px; border-radius: 24px; border: 2px solid rgba(15,107,91,0.18); background: #fff; padding: 18px 20px; text-align: start; transition: all 0.14s ease; }
+  .gender-card:hover { transform: translateY(-2px); }
+  .gender-card.boy.active { border-color: var(--emerald); background: linear-gradient(135deg, #E7F6F1, #D1EFE6); box-shadow: 0 8px 20px rgba(15,107,91,0.18); }
+  .gender-card.girl.active { border-color: var(--pink); background: linear-gradient(135deg, #FDF2F8, #FCE4EE); box-shadow: 0 8px 20px rgba(192,75,122,0.18); }
+  .gender-icon { width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; }
+
+  .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .step-num { width: 32px; height: 32px; border-radius: 11px; background: var(--emerald); color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-title { font-size: 17px; font-weight: 800; color: var(--ink); }
+  .step-sub { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+  .step-block { padding-top: 22px; border-top: 1px solid rgba(15,107,91,0.1); }
+  .name-input { width: 100%; border-radius: 18px; border: 2px solid rgba(15,107,91,0.28); background: #FCFBF7; padding: 14px 18px; font-size: 18px; font-weight: 800; color: var(--ink); outline: none; }
+  .name-input:focus { border-color: var(--emerald); background: #fff; box-shadow: 0 0 0 4px rgba(15,107,91,0.12); }
+  .quick-chip { border-radius: 12px; border: 2px solid rgba(15,107,91,0.18); background: var(--cream); color: var(--ink); font-size: 12px; font-weight: 800; padding: 7px 14px; }
+  .quick-chip.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .avatar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 600px) { .avatar-grid { grid-template-columns: repeat(5, 1fr); } }
+  .avatar-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; border-radius: 18px; border: 2px solid rgba(15,107,91,0.16); background: #fff; padding: 14px 10px; }
+  .avatar-card.active { border-color: var(--emerald); background: var(--emerald-mist); transform: translateY(-2px); }
+  .avatar-thumb { width: 56px; height: 56px; border-radius: 16px; border: 1px solid rgba(245,185,66,0.6); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .check-corner { position: absolute; top: 8px; inset-inline-end: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--emerald); color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .reciter-entry-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 600px) { .reciter-entry-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .reciter-entry-grid { grid-template-columns: repeat(3, 1fr); } }
+  .reciter-entry-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border-radius: 18px; border: 2px solid rgba(15,107,91,0.16); background: #fff; padding: 14px 16px; text-align: start; }
+  .reciter-entry-card.active { border-color: var(--emerald); background: var(--emerald-mist); }
+  .radio-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(15,107,91,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 800; }
+  .reciter-entry-card.active .radio-dot { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .goal-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 600px) { .goal-grid { grid-template-columns: repeat(3, 1fr); } }
+  .goal-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; border-radius: 20px; border: 2px solid rgba(15,107,91,0.16); background: #fff; padding: 18px 14px; }
+  .goal-card.active { border-color: var(--gold); background: linear-gradient(180deg, #FFFDF5, #FFF4D1); transform: translateY(-2px); }
+
+  /* Oasis Hero */
+  .oasis-hero { position: relative; overflow: hidden; border-radius: 28px; background: linear-gradient(125deg, #094D41 0%, #0F6B5B 52%, #1E8A74 100%); color: #fff; padding: 26px; box-shadow: 0 18px 36px -18px rgba(15,107,91,0.45); }
+  .oasis-hero-bg { position: absolute; inset: 0; pointer-events: none; opacity: 0.25; overflow: hidden; }
+  .oasis-hero-inner { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 20px; justify-content: space-between; }
+  @media (min-width: 820px) { .oasis-hero { padding: 34px; } .oasis-row { flex-direction: row !important; align-items: center !important; } }
+  .hero-left { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; flex: 1; }
+  @media (min-width: 640px) { .hero-left { flex-direction: row; text-align: start; } }
+  .hero-avatar-wrap { position: relative; flex-shrink: 0; }
+  .hero-avatar-lg { width: 108px; height: 108px; border-radius: 28px; border: 3px solid var(--gold-sun); background: linear-gradient(160deg, #E7F6F1, #FFF4D1); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 56px; }
+  .rank-chip { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--gold-sun); color: #3D2800; border: 2px solid #fff; padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .badge-glass { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.16); padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .hero-h1 { font-size: clamp(24px, 3.6vw, 36px); font-weight: 800; line-height: 1.25; }
+  .hero-p { font-size: 14px; color: #E7F6F1; margin-top: 6px; max-width: 560px; line-height: 1.75; }
+  .hero-progress { max-width: 380px; margin-top: 12px; }
+  .hero-progress-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--gold-halo); margin-bottom: 4px; }
+  .bar-dark { height: 10px; border-radius: 99px; background: rgba(255,255,255,0.2); overflow: hidden; }
+  .bar-gold-fill { height: 100%; border-radius: 99px; background: linear-gradient(270deg, #F8C44F, #FFE082); transition: width 0.6s ease; }
+  .hero-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 260px; flex-shrink: 0; }
+  .btn-glass { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); color: #fff; font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 14px; }
+  .btn-chest-alert { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--coral); border: 2px solid #FFE082; color: #fff; font-weight: 800; font-size: 13px; padding: 10px 14px; border-radius: 14px; animation: gentleFloat 3s ease-in-out infinite; }
+
+  /* KPI & Toolbar */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+  .kpi-card { display: flex; align-items: center; gap: 12px; padding: 16px; }
+  .kpi-icon { width: 48px; height: 48px; border-radius: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .toolbar { display: flex; flex-direction: column; gap: 12px; }
+  @media (min-width: 820px) { .toolbar { flex-direction: row; align-items: center; justify-content: space-between; } }
+  .search-wrap { position: relative; flex: 1; max-width: 400px; }
+  .search-input { width: 100%; border-radius: 16px; border: 2px solid rgba(15,107,91,0.2); background: #fff; padding: 11px 16px; padding-inline-start: 40px; font-size: 14px; font-weight: 700; color: var(--ink); outline: none; }
+  .search-icon { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); opacity: 0.65; }
+  .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .pill-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 800; white-space: nowrap; background: #fff; color: var(--ink); border: 2px solid rgba(15,107,91,0.16); }
+  .pill-tab.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  .pill-cnt { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: var(--cream); color: var(--emerald); }
+  .pill-tab.active .pill-cnt { background: rgba(255,255,255,0.22); color: #fff; }
+
+  /* Surahs */
+  .surah-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 600px) { .surah-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 960px) { .surah-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+  .surah-card { position: relative; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; text-align: start; transition: transform 0.16s ease; }
+  .surah-card:hover { transform: translateY(-4px); }
+  .surah-card.naba { outline: 2px solid rgba(245,185,66,0.65); }
+  .surah-card.done { background: linear-gradient(145deg, #fff, #EDF9F4); border-color: rgba(24,143,121,0.4); }
+  .naba-ribbon { position: absolute; top: -11px; inset-inline-end: 16px; background: var(--emerald); color: #fff; padding: 2px 11px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .surah-num { width: 46px; height: 46px; border-radius: 15px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; background: var(--emerald-mist); color: var(--emerald); }
+  .surah-num.gold { background: linear-gradient(135deg, #F8C44F, #D99B26); color: #fff; }
+  .surah-num.done { background: var(--emerald); color: #fff; }
+  .surah-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .surah-title-wrap { display: flex; align-items: center; gap: 12px; }
+  .surah-name { font-family: var(--font-quran); font-size: 25px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  .surah-meta { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+  .stars { font-size: 15px; white-space: nowrap; }
+  .star-on { color: var(--gold-sun); } .star-off { color: #DDD7C7; }
+  .surah-badges { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; font-size: 12px; }
+  .chip-gold { background: var(--gold-halo); color: #9A6300; padding: 4px 10px; border-radius: 10px; font-weight: 800; }
+  .chip-emerald { background: var(--emerald-mist); color: var(--emerald); padding: 4px 10px; border-radius: 10px; font-weight: 700; }
+  .surah-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(15,107,91,0.08); }
+  .surah-foot-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+  .prog-track { height: 8px; border-radius: 99px; background: var(--cream-deep); overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(270deg, #188F79, #0F6B5B); transition: width 0.4s ease; }
+
+  /* Studio */
+  .studio-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .studio-banner { border-radius: 28px; background: linear-gradient(270deg, #0F6B5B 0%, #127A68 50%, #1A8D78 100%); color: #fff; padding: 22px; }
+  .studio-banner-main { display: flex; flex-direction: column; gap: 16px; justify-content: space-between; }
+  @media (min-width: 780px) { .studio-banner-main { flex-direction: row; align-items: center; } }
+  .studio-num { width: 68px; height: 68px; border-radius: 22px; flex-shrink: 0; border: 2px solid var(--gold-sun); background: rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; }
+  .studio-title { font-family: var(--font-quran); font-size: clamp(32px, 5vw, 46px); font-weight: 700; line-height: 1.25; }
+  .studio-hasanat-box { background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22); border-radius: 22px; padding: 14px 20px; min-width: 210px; }
+  .reciter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  @media (min-width: 640px) { .reciter-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 940px) { .reciter-grid { grid-template-columns: repeat(5, 1fr); } }
+  .reciter-card { border-radius: 16px; padding: 10px 12px; text-align: start; border: 2px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; display: flex; flex-direction: column; gap: 5px; }
+  .reciter-card.active { background: var(--gold-sun); color: #3D2800; border-color: #fff; transform: translateY(-2px); }
+  .reciter-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .reciter-card.active .reciter-check { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 640px) { .mode-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 940px) { .mode-grid { grid-template-columns: repeat(5, 1fr); } }
+  .mode-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; border-radius: 18px; border: 2px solid rgba(15,107,91,0.18); background: #fff; color: var(--ink); padding: 13px 14px; text-align: start; }
+  .mode-card.active { background: var(--emerald); color: #fff; border-color: var(--emerald); box-shadow: 0 8px 18px -8px rgba(15,107,91,0.38), 0 0 0 2px rgba(245,185,66,0.55); transform: translateY(-2px); }
+  .mode-icon-box { width: 34px; height: 34px; border-radius: 11px; background: var(--emerald-mist); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .mode-card.active .mode-icon-box { background: rgba(255,255,255,0.18); }
+  .mode-badge { padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 800; background: var(--gold-halo); color: #9A6300; }
+  .mode-card.active .mode-badge { background: var(--gold-sun); color: #3D2800; }
+
+  .ayah-stage { padding: 24px; background: linear-gradient(145deg, #fff 0%, #FCFBF7 55%, #EDF9F4 100%); }
+  .ayah-box { min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,0.92); border: 1px solid rgba(15,107,91,0.12); border-radius: 22px; padding: 26px 20px; text-align: center; }
+  .ayah-calligraphy { font-family: var(--font-quran); font-size: clamp(28px, 4.2vw, 42px); color: var(--ink); line-height: 2.25; }
+  .ayah-num-circle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--gold); background: #FFF8E1; color: #9A6300; font-family: var(--font-sans); font-size: 14px; font-weight: 800; vertical-align: middle; margin: 0 6px; }
+  .transport-row { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .transport-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: center; }
+  .icon-btn { width: 48px; height: 48px; border-radius: 15px; border: 2px solid rgba(15,107,91,0.22); background: #fff; color: var(--emerald); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; }
+
+  .ctrl-panels { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(15,107,91,0.1); display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 820px) { .ctrl-panels { grid-template-columns: repeat(3, 1fr); } }
+  .ctrl-panel { background: var(--cream); border: 1px solid rgba(15,107,91,0.14); border-radius: 18px; padding: 12px; }
+  .ctrl-panel-title { font-size: 12px; font-weight: 800; color: var(--ink); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .ctrl-btn-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ctrl-btn-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ctrl-btn-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .opt-chip { padding: 8px 4px; border-radius: 11px; border: 2px solid rgba(15,107,91,0.16); background: #fff; color: var(--ink); font-size: 11px; font-weight: 800; text-align: center; }
+  .opt-chip.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .opt-chip.active-sky { background: var(--sky); border-color: var(--sky); color: #fff; }
+  .opt-chip.active-gold { background: var(--gold-halo); border-color: var(--gold); color: #7D4F00; }
+
+  .ayah-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; padding-inline-end: 4px; }
+  .ayah-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(15,107,91,0.11); background: #fff; cursor: pointer; }
+  .ayah-row.active { border-color: var(--emerald); background: rgba(231,246,241,0.85); box-shadow: 0 0 0 2px rgba(15,107,91,0.18); }
+  .ayah-row.mastered { border-color: rgba(24,143,121,0.3); background: #F4FBF8; }
+  .ayah-row-num { width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: var(--cream-deep); color: var(--ink-muted); }
+  .ayah-row.active .ayah-row-num { background: var(--emerald); color: #fff; }
+  .ayah-row.mastered .ayah-row-num { background: var(--emerald-light); color: #fff; }
+
+  .wave { display: inline-flex; align-items: center; gap: 4px; height: 24px; }
+  .wave span { width: 5px; height: 100%; border-radius: 99px; background: var(--emerald); animation: waveBar 0.8s ease-in-out infinite; }
+  .wave.coral span { background: var(--coral); }
+  .mic-btn { width: 92px; height: 92px; border-radius: 50%; background: linear-gradient(145deg, #E87E64, #C8533B); color: #fff; font-size: 36px; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 28px rgba(200,83,59,0.38); }
+  .mic-btn.recording { background: var(--coral); animation: micRing 1.4s infinite; transform: scale(1.06); }
+  .word-ok { background: var(--emerald-mist); color: var(--emerald); padding: 2px 8px; border-radius: 10px; }
+  .word-retry { background: var(--gold-halo); color: #9A6300; padding: 2px 8px; border-radius: 10px; text-decoration: underline wavy var(--gold); }
+
+  .quiz-blank { display: inline-flex; min-width: 110px; justify-content: center; align-items: center; padding: 2px 14px; border-radius: 16px; border: 2px dashed var(--gold); background: var(--gold-halo); color: #9A6300; }
+  .quiz-blank.ok { border-color: var(--emerald-light); background: var(--emerald-mist); color: var(--emerald); border-style: solid; }
+  .quiz-blank.err { border-color: var(--coral); background: #FFF0EC; color: #B8472F; border-style: solid; }
+  .quiz-options { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
+  @media (min-width: 560px) { .quiz-options { grid-template-columns: repeat(2, 1fr); } }
+  .quiz-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-radius: 18px; border: 2px solid rgba(15,107,91,0.24); background: #fff; color: var(--ink); }
+  .quiz-opt .opt-letter { width: 34px; height: 34px; border-radius: 10px; background: var(--cream); border: 1px solid rgba(15,107,91,0.2); color: var(--emerald); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .quiz-opt .opt-word { flex: 1; text-align: center; font-family: var(--font-quran); font-size: 28px; font-weight: 700; }
+  .quiz-opt.right { border-color: var(--emerald); background: var(--emerald-mist); color: var(--emerald); }
+  .quiz-opt.wrong { border-color: var(--coral); background: #FFF0EC; color: #B8472F; }
+
+  .order-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; border: 2px solid rgba(15,107,91,0.16); background: #fff; }
+  .order-item.ok { border-color: var(--emerald-light); background: var(--emerald-mist); }
+  .order-item.err { border-color: var(--coral); background: #FFF0EC; }
+  .arrow-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 10px; border-radius: 10px; border: 2px solid rgba(15,107,91,0.22); background: var(--cream); color: var(--emerald); font-size: 11px; font-weight: 800; }
+  .mask-levels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
+  @media (min-width: 720px) { .mask-levels { grid-template-columns: repeat(5, 1fr); width: auto; } }
+  .mask-word { display: inline-flex; align-items: center; justify-content: center; padding: 3px 12px; border-radius: 12px; border: 2px dashed var(--gold); background: var(--gold-halo); color: #9A6300; font-size: 20px; min-width: 64px; }
+  .mask-word.revealed { border-style: solid; border-color: var(--emerald-light); background: var(--emerald-mist); color: var(--emerald); font-family: var(--font-quran); font-size: 26px; }
+
+  .rewards-top-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 860px) { .rewards-top-grid { grid-template-columns: 2fr 3fr; } }
+  .ranks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 600px) { .ranks-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 960px) { .ranks-grid { grid-template-columns: repeat(6, 1fr); } }
+  .badges-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 600px) { .badges-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 960px) { .badges-grid { grid-template-columns: repeat(5, 1fr); } }
+  .rank-card { border-radius: 18px; border: 2px solid rgba(15,107,91,0.12); background: var(--cream); padding: 14px 10px; text-align: center; opacity: 0.65; }
+  .rank-card.reached { opacity: 1; background: #EDF9F4; border-color: rgba(24,143,121,0.4); }
+  .rank-card.current { opacity: 1; background: #FFF8E1; border-color: var(--gold-sun); transform: scale(1.03); }
+  .badge-card { border-radius: 22px; border: 2px solid rgba(15,107,91,0.1); background: var(--cream); padding: 16px 12px; text-align: center; opacity: 0.65; filter: grayscale(0.5); }
+  .badge-card.unlocked { opacity: 1; filter: none; border-color: var(--gold-sun); background: linear-gradient(180deg, #FFFDF5, #FFF4D1); }
+
+  #toast-host { position: fixed; top: 84px; inset-inline: 0; z-index: 100; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; }
+  .toast { display: flex; flex-direction: column; align-items: center; border-radius: 24px; border: 2px solid var(--gold-sun); background: linear-gradient(135deg, #FFFDF2, #FFF4CC, #FFE79E); padding: 12px 24px; box-shadow: 0 16px 34px rgba(217,155,38,0.28); animation: floatUpFade 2s cubic-bezier(0.22,1,0.36,1) forwards; text-align: center; }
+  .toast-amt { font-size: 22px; font-weight: 800; color: #9A6300; }
+  .toast-sub { font-size: 11px; font-weight: 700; color: var(--emerald); }
+  .toast-praise { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  #modal-host { position: fixed; inset: 0; z-index: 110; background: rgba(27,48,44,0.48); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; }
+  #modal-host.show { display: flex; }
+  .modal-card { max-width: 390px; width: 100%; padding: 28px; text-align: center; }
+  #confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 120; }
+
+  .notice { border-radius: 16px; padding: 12px 16px; font-size: 13px; font-weight: 800; text-align: center; }
+  .notice-ok { background: var(--emerald-mist); border: 2px solid rgba(24,143,121,0.4); color: var(--emerald); }
+  .notice-warn { background: #FFF8E1; border: 2px solid var(--gold-sun); color: #9A6300; }
+  .notice-err { background: #FFF3EE; border: 2px solid var(--coral); color: #B8472F; }
+  footer.site-foot { border-top: 1px solid rgba(15,107,91,0.1); padding: 20px 16px; text-align: center; font-size: 12px; color: var(--ink-muted); }
+  footer.site-foot strong { color: var(--emerald); display: block; margin-bottom: 4px; font-size: 13px; }
+  .log-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid rgba(15,107,91,0.08); }
+  .log-row:last-child { border-bottom: none; }
+  .flex-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .text-muted { color: var(--ink-muted); } .text-center { text-align: center; } .hidden { display: none !important; }
+  .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
+  .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes gentleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes coinPulse { 0% { transform: scale(1); } 35% { transform: scale(1.15); } 65% { transform: scale(0.97); } 100% { transform: scale(1); } }
+  .animate-coin { animation: coinPulse 0.55s ease-out; }
+  @keyframes waveBar { 0%, 100% { transform: scaleY(0.32); } 50% { transform: scaleY(1); } }
+  @keyframes micRing { 0% { box-shadow: 0 0 0 0 rgba(224,109,83,0.55); } 70% { box-shadow: 0 0 0 18px rgba(224,109,83,0); } 100% { box-shadow: 0 0 0 0 rgba(224,109,83,0); } }
+  @keyframes floatUpFade { 0% { opacity: 0; transform: translateY(18px) scale(0.84); } 16% { opacity: 1; transform: translateY(0) scale(1.06); } 80% { opacity: 1; transform: translateY(-24px) scale(1); } 100% { opacity: 0; transform: translateY(-54px) scale(0.95); } }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div id="toast-host"></div>
+<div id="modal-host" onclick="closeBadgeModal()">
+  <div class="card-gold modal-card" onclick="event.stopPropagation()">
+    <div id="modal-icon" style="font-size:64px;margin-bottom:10px;animation:gentleFloat 3s ease-in-out infinite;">🏆</div>
+    <span id="modal-pill" style="display:inline-block;background:#0F6B5B;color:#fff;font-size:12px;font-weight:800;padding:4px 14px;border-radius:99px;margin-bottom:8px;"></span>
+    <h3 id="modal-title" style="font-size:24px;font-weight:800;color:#1B302C;"></h3>
+    <p id="modal-bonus" style="font-size:15px;font-weight:800;color:#9A6300;margin-top:8px;"></p>
+    <button id="modal-btn" class="btn-emerald mt-4" style="width:100%;" onclick="closeBadgeModal()"></button>
+  </div>
+</div>
+
+<audio id="sheikh-audio" preload="auto"></audio>
+<audio id="hint-audio" preload="none"></audio>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand" onclick="handleBrandClick()">
+      <div class="brand-avatar" id="hdr-avatar"></div>
+      <div class="brand-text">
+        <span class="brand-title" id="hdr-brand-title">مغامرة جزء النبأ</span>
+        <span class="brand-sub" id="hdr-sub"></span>
+      </div>
+    </div>
+
+    <nav class="nav-links" id="hdr-nav">
+      <button class="nav-btn active" id="nav-home" onclick="navigate('home')">📖 <span id="nav-home-lbl">السور</span></button>
+      <button class="nav-btn nav-hide-sm" id="nav-surah" onclick="openSurah(78,'listen')">✨ <span id="nav-surah-lbl">غرفة التلاوة</span></button>
+      <button class="nav-btn" id="nav-rewards" onclick="navigate('rewards')">🏆 <span id="nav-rewards-lbl">الأوسمة</span><span class="dot hidden" id="hdr-chest-dot"></span></button>
+      <button class="nav-btn welcome-nav nav-hide-md" id="nav-welcome" onclick="navigate('welcome')">⚙️ <span id="nav-welcome-lbl">الدخول</span></button>
+    </nav>
+
+    <div class="hud-right">
+      <button class="lang-btn" id="hdr-lang-btn" onclick="toggleLang()">🌐 <span>EN</span></button>
+      <div class="streak-pill" id="hdr-streak-pill">🔥 <span id="hdr-streak">1</span></div>
+      <button class="hasanat-pill" id="hdr-hasanat-pill" onclick="navigate('rewards')">
+        <div class="coin-icon">🪙</div>
+        <div style="text-align:start;">
+          <div style="white-space:nowrap;">
+            <span class="hasanat-num" id="hdr-hasanat">0</span>
+            <span class="hasanat-lbl" id="hdr-pts-lbl">حسنة</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" id="hdr-daily-bar" style="width:0%;"></div></div>
+        </div>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="content"><div class="container" id="app"></div></main>
+
+<footer class="site-foot">
+  <strong id="foot-hadith"></strong>
+  <div id="foot-sub"></div>
+</footer>
+
+<script>
+const REQUIRED_ACCESS_CODE = "2026";
+const RAW_SURAHS = [[78,"النبإ","النَّبَإِ","An-Naba",0,[["عَمَّ يَتَسَآءَلُونَ",10],["عَنِ ٱلنَّبَإِ ٱلْعَظِيمِ",13],["ٱلَّذِى هُمْ فِيهِ مُخْتَلِفُونَ",16],["كَلَّا سَيَعْلَمُونَ",10],["ثُمَّ كَلَّا سَيَعْلَمُونَ",12],["أَلَمْ نَجْعَلِ ٱلْأَرْضَ مِهَٰدًۭا",17],["وَٱلْجِبَالَ أَوْتَادًۭا",13],["وَخَلَقْنَٰكُمْ أَزْوَٰجًۭا",14],["وَجَعَلْنَا نَوْمَكُمْ سُبَاتًۭا",16],["وَجَعَلْنَا ٱلَّيْلَ لِبَاسًۭا",16],["وَجَعَلْنَا ٱلنَّهَارَ مَعَاشًۭا",17],["وَبَنَيْنَا فَوْقَكُمْ سَبْعًۭا شِدَادًۭا",20],["وَجَعَلْنَا سِرَاجًۭا وَهَّاجًۭا",16],["وَأَنزَلْنَا مِنَ ٱلْمُعْصِرَٰتِ مَآءًۭ ثَجَّاجًۭا",25],["لِّنُخْرِجَ بِهِۦ حَبًّۭا وَنَبَاتًۭا",16],["وَجَنَّٰتٍ أَلْفَافًا",11],["إِنَّ يَوْمَ ٱلْفَصْلِ كَانَ مِيقَٰتًۭا",19],["يَوْمَ يُنفَخُ فِى ٱلصُّورِ فَتَأْتُونَ أَفْوَاجًۭا",26],["وَفُتِحَتِ ٱلسَّمَآءُ فَكَانَتْ أَبْوَٰبًۭا",22],["وَسُيِّرَتِ ٱلْجِبَالُ فَكَانَتْ سَرَابًا",21],["إِنَّ جَهَنَّمَ كَانَتْ مِرْصَادًۭا",16],["لِّلطَّٰغِينَ مَـَٔابًۭا",11],["لَّٰبِثِينَ فِيهَآ أَحْقَابًۭا",16],["لَّا يَذُوقُونَ فِيهَا بَرْدًۭا وَلَا شَرَابًا",24],["إِلَّا حَمِيمًۭا وَغَسَّاقًۭا",14],["جَزَآءًۭ وِفَاقًا",9],["إِنَّهُمْ كَانُوا۟ لَا يَرْجُونَ حِسَابًۭا",21],["وَكَذَّبُوا۟ بِـَٔايَٰتِنَا كِذَّابًۭا",18],["وَكُلَّ شَىْءٍ أَحْصَيْنَٰهُ كِتَٰبًۭا",18],["فَذُوقُوا۟ فَلَن نَّزِيدَكُمْ إِلَّا عَذَابًا",23],["إِنَّ لِلْمُتَّقِينَ مَفَازًا",14],["حَدَآئِقَ وَأَعْنَٰبًۭا",12],["وَكَوَاعِبَ أَتْرَابًۭا",12],["وَكَأْسًۭا دِهَاقًۭا",10],["لَّا يَسْمَعُونَ فِيهَا لَغْوًۭا وَلَا كِذَّٰبًۭا",24],["جَزَآءًۭ مِّن رَّبِّكَ عَطَآءً حِسَابًۭا",18],["رَّبِّ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ وَمَا بَيْنَهُمَا ٱلرَّحْمَٰنِ ۖ لَا يَمْلِكُونَ مِنْهُ خِطَابًۭا",47],["يَوْمَ يَقُومُ ٱلرُّوحُ وَٱلْمَلَٰٓئِكَةُ صَفًّۭا ۖ لَّا يَتَكَلَّمُونَ إِلَّا مَنْ أَذِنَ لَهُ ٱلرَّحْمَٰنُ وَقَالَ صَوَابًۭا",58],["ذَٰلِكَ ٱلْيَوْمُ ٱلْحَقُّ ۖ فَمَن شَآءَ ٱتَّخَذَ إِلَىٰ رَبِّهِۦ مَـَٔابًا",32],["إِنَّآ أَنذَرْنَٰكُمْ عَذَابًۭا قَرِيبًۭا يَوْمَ يَنظُرُ ٱلْمَرْءُ مَا قَدَّمَتْ يَدَاهُ وَيَقُولُ ٱلْكَافِرُ يَٰلَيْتَنِى كُنتُ تُرَٰبًۢا",69]]],[79,"النازعات","النَّازِعَاتِ","An-Naazi'aat",0,[["وَٱلنَّٰزِعَٰتِ غَرْقًۭا",13],["وَٱلنَّٰشِطَٰتِ نَشْطًۭا",13],["وَٱلسَّٰبِحَٰتِ سَبْحًۭا",13],["فَٱلسَّٰبِقَٰتِ سَبْقًۭا",13],["فَٱلْمُدَبِّرَٰتِ أَمْرًۭا",13],["يَوْمَ تَرْجُفُ ٱلرَّاجِفَةُ",14],["تَتْبَعُهَا ٱلرَّادِفَةُ",13],["قُلُوبٌۭ يَوْمَئِذٍۢ وَاجِفَةٌ",14],["أَبْصَٰرُهَا خَٰشِعَةٌۭ",12],["يَقُولُونَ أَءِنَّا لَمَرْدُودُونَ فِى ٱلْحَافِرَةِ",27],["أَءِذَا كُنَّا عِظَٰمًۭا نَّخِرَةًۭ",16],["قَالُوا۟ تِلْكَ إِذًۭا كَرَّةٌ خَاسِرَةٌۭ",19],["فَإِنَّمَا هِىَ زَجْرَةٌۭ وَٰحِدَةٌۭ",16],["فَإِذَا هُم بِٱلسَّاهِرَةِ",14],["هَلْ أَتَىٰكَ حَدِيثُ مُوسَىٰٓ",14],["إِذْ نَادَىٰهُ رَبُّهُۥ بِٱلْوَادِ ٱلْمُقَدَّسِ طُوًى",25],["ٱذْهَبْ إِلَىٰ فِرْعَوْنَ إِنَّهُۥ طَغَىٰ",18],["فَقُلْ هَل لَّكَ إِلَىٰٓ أَن تَزَكَّىٰ",16],["وَأَهْدِيَكَ إِلَىٰ رَبِّكَ فَتَخْشَىٰ",17],["فَأَرَىٰهُ ٱلْءَايَةَ ٱلْكُبْرَىٰ",16],["فَكَذَّبَ وَعَصَىٰ",8],["ثُمَّ أَدْبَرَ يَسْعَىٰ",10],["فَحَشَرَ فَنَادَىٰ",9],["فَقَالَ أَنَا۠ رَبُّكُمُ ٱلْأَعْلَىٰ",17],["فَأَخَذَهُ ٱللَّهُ نَكَالَ ٱلْءَاخِرَةِ وَٱلْأُولَىٰٓ",26],["إِنَّ فِى ذَٰلِكَ لَعِبْرَةًۭ لِّمَن يَخْشَىٰٓ",19],["ءَأَنتُمْ أَشَدُّ خَلْقًا أَمِ ٱلسَّمَآءُ ۚ بَنَىٰهَا",25],["رَفَعَ سَمْكَهَا فَسَوَّىٰهَا",14],["وَأَغْطَشَ لَيْلَهَا وَأَخْرَجَ ضُحَىٰهَا",20],["وَٱلْأَرْضَ بَعْدَ ذَٰلِكَ دَحَىٰهَآ",17],["أَخْرَجَ مِنْهَا مَآءَهَا وَمَرْعَىٰهَا",20],["وَٱلْجِبَالَ أَرْسَىٰهَا",13],["مَتَٰعًۭا لَّكُمْ وَلِأَنْعَٰمِكُمْ",17],["فَإِذَا جَآءَتِ ٱلطَّآمَّةُ ٱلْكُبْرَىٰ",20],["يَوْمَ يَتَذَكَّرُ ٱلْإِنسَٰنُ مَا سَعَىٰ",20],["وَبُرِّزَتِ ٱلْجَحِيمُ لِمَن يَرَىٰ",17],["فَأَمَّا مَن طَغَىٰ",9],["وَءَاثَرَ ٱلْحَيَوٰةَ ٱلدُّنْيَا",16],["فَإِنَّ ٱلْجَحِيمَ هِىَ ٱلْمَأْوَىٰ",17],["وَأَمَّا مَنْ خَافَ مَقَامَ رَبِّهِۦ وَنَهَى ٱلنَّفْسَ عَنِ ٱلْهَوَىٰ",32],["فَإِنَّ ٱلْجَنَّةَ هِىَ ٱلْمَأْوَىٰ",16],["يَسْـَٔلُونَكَ عَنِ ٱلسَّاعَةِ أَيَّانَ مُرْسَىٰهَا",25],["فِيمَ أَنتَ مِن ذِكْرَىٰهَآ",14],["إِلَىٰ رَبِّكَ مُنتَهَىٰهَآ",13],["إِنَّمَآ أَنتَ مُنذِرُ مَن يَخْشَىٰهَا",19],["كَأَنَّهُمْ يَوْمَ يَرَوْنَهَا لَمْ يَلْبَثُوٓا۟ إِلَّا عَشِيَّةً أَوْ ضُحَىٰهَا",36]]],[80,"عبس","عَبَسَ","Abasa",0,[["عَبَسَ وَتَوَلَّىٰٓ",8],["أَن جَآءَهُ ٱلْأَعْمَىٰ",12],["وَمَا يُدْرِيكَ لَعَلَّهُۥ يَزَّكَّىٰٓ",16],["أَوْ يَذَّكَّرُ فَتَنفَعَهُ ٱلذِّكْرَىٰٓ",18],["أَمَّا مَنِ ٱسْتَغْنَىٰ",11],["فَأَنتَ لَهُۥ تَصَدَّىٰ",10],["وَمَا عَلَيْكَ أَلَّا يَزَّكَّىٰ",14],["وَأَمَّا مَن جَآءَكَ يَسْعَىٰ",14],["وَهُوَ يَخْشَىٰ",7],["فَأَنتَ عَنْهُ تَلَهَّىٰ",11],["كَلَّآ إِنَّهَا تَذْكِرَةٌۭ",12],["فَمَن شَآءَ ذَكَرَهُۥ",10],["فِى صُحُفٍۢ مُّكَرَّمَةٍۢ",10],["مَّرْفُوعَةٍۢ مُّطَهَّرَةٍۭ",11],["بِأَيْدِى سَفَرَةٍۢ",9],["كِرَامٍۭ بَرَرَةٍۢ",8],["قُتِلَ ٱلْإِنسَٰنُ مَآ أَكْفَرَهُۥ",17],["مِنْ أَىِّ شَىْءٍ خَلَقَهُۥ",11],["مِن نُّطْفَةٍ خَلَقَهُۥ فَقَدَّرَهُۥ",15],["ثُمَّ ٱلسَّبِيلَ يَسَّرَهُۥ",12],["ثُمَّ أَمَاتَهُۥ فَأَقْبَرَهُۥ",13],["ثُمَّ إِذَا شَآءَ أَنشَرَهُۥ",13],["كَلَّا لَمَّا يَقْضِ مَآ أَمَرَهُۥ",15],["فَلْيَنظُرِ ٱلْإِنسَٰنُ إِلَىٰ طَعَامِهِۦٓ",21],["أَنَّا صَبَبْنَا ٱلْمَآءَ صَبًّۭا",16],["ثُمَّ شَقَقْنَا ٱلْأَرْضَ شَقًّۭا",15],["فَأَنۢبَتْنَا فِيهَا حَبًّۭا",14],["وَعِنَبًۭا وَقَضْبًۭا",10],["وَزَيْتُونًۭا وَنَخْلًۭا",12],["وَحَدَآئِقَ غُلْبًۭا",10],["وَفَٰكِهَةًۭ وَأَبًّۭا",10],["مَّتَٰعًۭا لَّكُمْ وَلِأَنْعَٰمِكُمْ",17],["فَإِذَا جَآءَتِ ٱلصَّآخَّةُ",14],["يَوْمَ يَفِرُّ ٱلْمَرْءُ مِنْ أَخِيهِ",17],["وَأُمِّهِۦ وَأَبِيهِ",9],["وَصَٰحِبَتِهِۦ وَبَنِيهِ",12],["لِكُلِّ ٱمْرِئٍۢ مِّنْهُمْ يَوْمَئِذٍۢ شَأْنٌۭ يُغْنِيهِ",24],["وُجُوهٌۭ يَوْمَئِذٍۢ مُّسْفِرَةٌۭ",14],["ضَاحِكَةٌۭ مُّسْتَبْشِرَةٌۭ",12],["وَوُجُوهٌۭ يَوْمَئِذٍ عَلَيْهَا غَبَرَةٌۭ",19],["تَرْهَقُهَا قَتَرَةٌ",10],["أُو۟لَٰٓئِكَ هُمُ ٱلْكَفَرَةُ ٱلْفَجَرَةُ",19]]],[81,"التكوير","التَّكۡوِيرِ","At-Takwir",0,[["إِذَا ٱلشَّمْسُ كُوِّرَتْ",12],["وَإِذَا ٱلنُّجُومُ ٱنكَدَرَتْ",16],["وَإِذَا ٱلْجِبَالُ سُيِّرَتْ",14],["وَإِذَا ٱلْعِشَارُ عُطِّلَتْ",14],["وَإِذَا ٱلْوُحُوشُ حُشِرَتْ",14],["وَإِذَا ٱلْبِحَارُ سُجِّرَتْ",14],["وَإِذَا ٱلنُّفُوسُ زُوِّجَتْ",14],["وَإِذَا ٱلْمَوْءُۥدَةُ سُئِلَتْ",16],["بِأَىِّ ذَنۢبٍۢ قُتِلَتْ",10],["وَإِذَا ٱلصُّحُفُ نُشِرَتْ",13],["وَإِذَا ٱلسَّمَآءُ كُشِطَتْ",14],["وَإِذَا ٱلْجَحِيمُ سُعِّرَتْ",14],["وَإِذَا ٱلْجَنَّةُ أُزْلِفَتْ",14],["عَلِمَتْ نَفْسٌۭ مَّآ أَحْضَرَتْ",14],["فَلَآ أُقْسِمُ بِٱلْخُنَّسِ",13],["ٱلْجَوَارِ ٱلْكُنَّسِ",11],["وَٱلَّيْلِ إِذَا عَسْعَسَ",13],["وَٱلصُّبْحِ إِذَا تَنَفَّسَ",13],["إِنَّهُۥ لَقَوْلُ رَسُولٍۢ كَرِيمٍۢ",15],["ذِى قُوَّةٍ عِندَ ذِى ٱلْعَرْشِ مَكِينٍۢ",19],["مُّطَاعٍۢ ثَمَّ أَمِينٍۢ",10],["وَمَا صَاحِبُكُم بِمَجْنُونٍۢ",15],["وَلَقَدْ رَءَاهُ بِٱلْأُفُقِ ٱلْمُبِينِ",19],["وَمَا هُوَ عَلَى ٱلْغَيْبِ بِضَنِينٍۢ",18],["وَمَا هُوَ بِقَوْلِ شَيْطَٰنٍۢ رَّجِيمٍۢ",18],["فَأَيْنَ تَذْهَبُونَ",10],["إِنْ هُوَ إِلَّا ذِكْرٌۭ لِّلْعَٰلَمِينَ",18],["لِمَن شَآءَ مِنكُمْ أَن يَسْتَقِيمَ",18],["وَمَا تَشَآءُونَ إِلَّآ أَن يَشَآءَ ٱللَّهُ رَبُّ ٱلْعَٰلَمِينَ",32]]],[82,"الانفطار","الانفِطَارِ","Al-Infitaar",0,[["إِذَا ٱلسَّمَآءُ ٱنفَطَرَتْ",15],["وَإِذَا ٱلْكَوَاكِبُ ٱنتَثَرَتْ",17],["وَإِذَا ٱلْبِحَارُ فُجِّرَتْ",14],["وَإِذَا ٱلْقُبُورُ بُعْثِرَتْ",15],["عَلِمَتْ نَفْسٌۭ مَّا قَدَّمَتْ وَأَخَّرَتْ",18],["يَٰٓأَيُّهَا ٱلْإِنسَٰنُ مَا غَرَّكَ بِرَبِّكَ ٱلْكَرِيمِ",28],["ٱلَّذِى خَلَقَكَ فَسَوَّىٰكَ فَعَدَلَكَ",18],["فِىٓ أَىِّ صُورَةٍۢ مَّا شَآءَ رَكَّبَكَ",17],["كَلَّا بَلْ تُكَذِّبُونَ بِٱلدِّينِ",17],["وَإِنَّ عَلَيْكُمْ لَحَٰفِظِينَ",15],["كِرَامًۭا كَٰتِبِينَ",11],["يَعْلَمُونَ مَا تَفْعَلُونَ",14],["إِنَّ ٱلْأَبْرَارَ لَفِى نَعِيمٍۢ",16],["وَإِنَّ ٱلْفُجَّارَ لَفِى جَحِيمٍۢ",16],["يَصْلَوْنَهَا يَوْمَ ٱلدِّينِ",15],["وَمَا هُمْ عَنْهَا بِغَآئِبِينَ",16],["وَمَآ أَدْرَىٰكَ مَا يَوْمُ ٱلدِّينِ",18],["ثُمَّ مَآ أَدْرَىٰكَ مَا يَوْمُ ٱلدِّينِ",19],["يَوْمَ لَا تَمْلِكُ نَفْسٌۭ لِّنَفْسٍۢ شَيْـًۭٔا ۖ وَٱلْأَمْرُ يَوْمَئِذٍۢ لِّلَّهِ",34]]],[83,"المطففين","المُطَفِّفِينَ","Al-Mutaffifin",0,[["وَيْلٌۭ لِّلْمُطَفِّفِينَ",11],["ٱلَّذِينَ إِذَا ٱكْتَالُوا۟ عَلَى ٱلنَّاسِ يَسْتَوْفُونَ",30],["وَإِذَا كَالُوهُمْ أَو وَّزَنُوهُمْ يُخْسِرُونَ",24],["أَلَا يَظُنُّ أُو۟لَٰٓئِكَ أَنَّهُم مَّبْعُوثُونَ",22],["لِيَوْمٍ عَظِيمٍۢ",8],["يَوْمَ يَقُومُ ٱلنَّاسُ لِرَبِّ ٱلْعَٰلَمِينَ",23],["كَلَّآ إِنَّ كِتَٰبَ ٱلْفُجَّارِ لَفِى سِجِّينٍۢ",22],["وَمَآ أَدْرَىٰكَ مَا سِجِّينٌۭ",14],["كِتَٰبٌۭ مَّرْقُومٌۭ",9],["وَيْلٌۭ يَوْمَئِذٍۢ لِّلْمُكَذِّبِينَ",16],["ٱلَّذِينَ يُكَذِّبُونَ بِيَوْمِ ٱلدِّينِ",20],["وَمَا يُكَذِّبُ بِهِۦٓ إِلَّا كُلُّ مُعْتَدٍ أَثِيمٍ",22],["إِذَا تُتْلَىٰ عَلَيْهِ ءَايَٰتُنَا قَالَ أَسَٰطِيرُ ٱلْأَوَّلِينَ",33],["كَلَّا ۖ بَلْ ۜ رَانَ عَلَىٰ قُلُوبِهِم مَّا كَانُوا۟ يَكْسِبُونَ",30],["كَلَّآ إِنَّهُمْ عَن رَّبِّهِمْ يَوْمَئِذٍۢ لَّمَحْجُوبُونَ",26],["ثُمَّ إِنَّهُمْ لَصَالُوا۟ ٱلْجَحِيمِ",17],["ثُمَّ يُقَالُ هَٰذَا ٱلَّذِى كُنتُم بِهِۦ تُكَذِّبُونَ",25],["كَلَّآ إِنَّ كِتَٰبَ ٱلْأَبْرَارِ لَفِى عِلِّيِّينَ",24],["وَمَآ أَدْرَىٰكَ مَا عِلِّيُّونَ",15],["كِتَٰبٌۭ مَّرْقُومٌۭ",9],["يَشْهَدُهُ ٱلْمُقَرَّبُونَ",13],["إِنَّ ٱلْأَبْرَارَ لَفِى نَعِيمٍ",16],["عَلَى ٱلْأَرَآئِكِ يَنظُرُونَ",16],["تَعْرِفُ فِى وُجُوهِهِمْ نَضْرَةَ ٱلنَّعِيمِ",22],["يُسْقَوْنَ مِن رَّحِيقٍۢ مَّخْتُومٍ",16],["خِتَٰمُهُۥ مِسْكٌۭ ۚ وَفِى ذَٰلِكَ فَلْيَتَنَافَسِ ٱلْمُتَنَٰفِسُونَ",32],["وَمِزَاجُهُۥ مِن تَسْنِيمٍ",13],["عَيْنًۭا يَشْرَبُ بِهَا ٱلْمُقَرَّبُونَ",19],["إِنَّ ٱلَّذِينَ أَجْرَمُوا۟ كَانُوا۟ مِنَ ٱلَّذِينَ ءَامَنُوا۟ يَضْحَكُونَ",36],["وَإِذَا مَرُّوا۟ بِهِمْ يَتَغَامَزُونَ",19],["وَإِذَا ٱنقَلَبُوٓا۟ إِلَىٰٓ أَهْلِهِمُ ٱنقَلَبُوا۟ فَكِهِينَ",31],["وَإِذَا رَأَوْهُمْ قَالُوٓا۟ إِنَّ هَٰٓؤُلَآءِ لَضَآلُّونَ",27],["وَمَآ أُرْسِلُوا۟ عَلَيْهِمْ حَٰفِظِينَ",20],["فَٱلْيَوْمَ ٱلَّذِينَ ءَامَنُوا۟ مِنَ ٱلْكُفَّارِ يَضْحَكُونَ",30],["عَلَى ٱلْأَرَآئِكِ يَنظُرُونَ",16],["هَلْ ثُوِّبَ ٱلْكُفَّارُ مَا كَانُوا۟ يَفْعَلُونَ",24]]],[84,"الانشقاق","الانشِقَاقِ","Al-Inshiqaaq",0,[["إِذَا ٱلسَّمَآءُ ٱنشَقَّتْ",14],["وَأَذِنَتْ لِرَبِّهَا وَحُقَّتْ",14],["وَإِذَا ٱلْأَرْضُ مُدَّتْ",12],["وَأَلْقَتْ مَا فِيهَا وَتَخَلَّتْ",16],["وَأَذِنَتْ لِرَبِّهَا وَحُقَّتْ",14],["يَٰٓأَيُّهَا ٱلْإِنسَٰنُ إِنَّكَ كَادِحٌ إِلَىٰ رَبِّكَ كَدْحًۭا فَمُلَٰقِيهِ",37],["فَأَمَّا مَنْ أُوتِىَ كِتَٰبَهُۥ بِيَمِينِهِۦ",21],["فَسَوْفَ يُحَاسَبُ حِسَابًۭا يَسِيرًۭا",19],["وَيَنقَلِبُ إِلَىٰٓ أَهْلِهِۦ مَسْرُورًۭا",19],["وَأَمَّا مَنْ أُوتِىَ كِتَٰبَهُۥ وَرَآءَ ظَهْرِهِۦ",23],["فَسَوْفَ يَدْعُوا۟ ثُبُورًۭا",13],["وَيَصْلَىٰ سَعِيرًا",10],["إِنَّهُۥ كَانَ فِىٓ أَهْلِهِۦ مَسْرُورًا",18],["إِنَّهُۥ ظَنَّ أَن لَّن يَحُورَ",13],["بَلَىٰٓ إِنَّ رَبَّهُۥ كَانَ بِهِۦ بَصِيرًۭا",18],["فَلَآ أُقْسِمُ بِٱلشَّفَقِ",13],["وَٱلَّيْلِ وَمَا وَسَقَ",12],["وَٱلْقَمَرِ إِذَا ٱتَّسَقَ",13],["لَتَرْكَبُنَّ طَبَقًا عَن طَبَقٍۢ",15],["فَمَا لَهُمْ لَا يُؤْمِنُونَ",14],["وَإِذَا قُرِئَ عَلَيْهِمُ ٱلْقُرْءَانُ لَا يَسْجُدُونَ ۩",26],["بَلِ ٱلَّذِينَ كَفَرُوا۟ يُكَذِّبُونَ",18],["وَٱللَّهُ أَعْلَمُ بِمَا يُوعُونَ",17],["فَبَشِّرْهُم بِعَذَابٍ أَلِيمٍ",15],["إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ لَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍۭ",41]]],[85,"البروج","البُرُوجِ","Al-Burooj",0,[["وَٱلسَّمَآءِ ذَاتِ ٱلْبُرُوجِ",16],["وَٱلْيَوْمِ ٱلْمَوْعُودِ",13],["وَشَاهِدٍۢ وَمَشْهُودٍۢ",11],["قُتِلَ أَصْحَٰبُ ٱلْأُخْدُودِ",15],["ٱلنَّارِ ذَاتِ ٱلْوَقُودِ",14],["إِذْ هُمْ عَلَيْهَا قُعُودٌۭ",13],["وَهُمْ عَلَىٰ مَا يَفْعَلُونَ بِٱلْمُؤْمِنِينَ شُهُودٌۭ",27],["وَمَا نَقَمُوا۟ مِنْهُمْ إِلَّآ أَن يُؤْمِنُوا۟ بِٱللَّهِ ٱلْعَزِيزِ ٱلْحَمِيدِ",40],["ٱلَّذِى لَهُۥ مُلْكُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ وَٱللَّهُ عَلَىٰ كُلِّ شَىْءٍۢ شَهِيدٌ",40],["إِنَّ ٱلَّذِينَ فَتَنُوا۟ ٱلْمُؤْمِنِينَ وَٱلْمُؤْمِنَٰتِ ثُمَّ لَمْ يَتُوبُوا۟ فَلَهُمْ عَذَابُ جَهَنَّمَ وَلَهُمْ عَذَابُ ٱلْحَرِيقِ",65],["إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ لَهُمْ جَنَّٰتٌۭ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ ۚ ذَٰلِكَ ٱلْفَوْزُ ٱلْكَبِيرُ",65],["إِنَّ بَطْشَ رَبِّكَ لَشَدِيدٌ",13],["إِنَّهُۥ هُوَ يُبْدِئُ وَيُعِيدُ",14],["وَهُوَ ٱلْغَفُورُ ٱلْوَدُودُ",15],["ذُو ٱلْعَرْشِ ٱلْمَجِيدُ",13],["فَعَّالٌۭ لِّمَا يُرِيدُ",11],["هَلْ أَتَىٰكَ حَدِيثُ ٱلْجُنُودِ",16],["فِرْعَوْنَ وَثَمُودَ",10],["بَلِ ٱلَّذِينَ كَفَرُوا۟ فِى تَكْذِيبٍۢ",19],["وَٱللَّهُ مِن وَرَآئِهِم مُّحِيطٌۢ",17],["بَلْ هُوَ قُرْءَانٌۭ مَّجِيدٌۭ",12],["فِى لَوْحٍۢ مَّحْفُوظٍۭ",10]]],[86,"الطارق","الطَّارِقِ","At-Taariq",0,[["وَٱلسَّمَآءِ وَٱلطَّارِقِ",14],["وَمَآ أَدْرَىٰكَ مَا ٱلطَّارِقُ",16],["ٱلنَّجْمُ ٱلثَّاقِبُ",11],["إِن كُلُّ نَفْسٍۢ لَّمَّا عَلَيْهَا حَافِظٌۭ",19],["فَلْيَنظُرِ ٱلْإِنسَٰنُ مِمَّ خُلِقَ",18],["خُلِقَ مِن مَّآءٍۢ دَافِقٍۢ",12],["يَخْرُجُ مِنۢ بَيْنِ ٱلصُّلْبِ وَٱلتَّرَآئِبِ",22],["إِنَّهُۥ عَلَىٰ رَجْعِهِۦ لَقَادِرٌۭ",15],["يَوْمَ تُبْلَى ٱلسَّرَآئِرُ",14],["فَمَا لَهُۥ مِن قُوَّةٍۢ وَلَا نَاصِرٍۢ",17],["وَٱلسَّمَآءِ ذَاتِ ٱلرَّجْعِ",15],["وَٱلْأَرْضِ ذَاتِ ٱلصَّدْعِ",14],["إِنَّهُۥ لَقَوْلٌۭ فَصْلٌۭ",10],["وَمَا هُوَ بِٱلْهَزْلِ",11],["إِنَّهُمْ يَكِيدُونَ كَيْدًۭا",14],["وَأَكِيدُ كَيْدًۭا",9],["فَمَهِّلِ ٱلْكَٰفِرِينَ أَمْهِلْهُمْ رُوَيْدًۢا",23]]],[87,"الأعلى","الأَعۡلَىٰ","Al-A'laa",0,[["سَبِّحِ ٱسْمَ رَبِّكَ ٱلْأَعْلَى",15],["ٱلَّذِى خَلَقَ فَسَوَّىٰ",11],["وَٱلَّذِى قَدَّرَ فَهَدَىٰ",12],["وَٱلَّذِىٓ أَخْرَجَ ٱلْمَرْعَىٰ",15],["فَجَعَلَهُۥ غُثَآءً أَحْوَىٰ",13],["سَنُقْرِئُكَ فَلَا تَنسَىٰٓ",13],["إِلَّا مَا شَآءَ ٱللَّهُ ۚ إِنَّهُۥ يَعْلَمُ ٱلْجَهْرَ وَمَا يَخْفَىٰ",31],["وَنُيَسِّرُكَ لِلْيُسْرَىٰ",12],["فَذَكِّرْ إِن نَّفَعَتِ ٱلذِّكْرَىٰ",16],["سَيَذَّكَّرُ مَن يَخْشَىٰ",11],["وَيَتَجَنَّبُهَا ٱلْأَشْقَى",14],["ٱلَّذِى يَصْلَى ٱلنَّارَ ٱلْكُبْرَىٰ",19],["ثُمَّ لَا يَمُوتُ فِيهَا وَلَا يَحْيَىٰ",19],["قَدْ أَفْلَحَ مَن تَزَكَّىٰ",12],["وَذَكَرَ ٱسْمَ رَبِّهِۦ فَصَلَّىٰ",14],["بَلْ تُؤْثِرُونَ ٱلْحَيَوٰةَ ٱلدُّنْيَا",20],["وَٱلْءَاخِرَةُ خَيْرٌۭ وَأَبْقَىٰٓ",15],["إِنَّ هَٰذَا لَفِى ٱلصُّحُفِ ٱلْأُولَىٰ",19],["صُحُفِ إِبْرَٰهِيمَ وَمُوسَىٰ",15]]],[88,"الغاشية","الغَاشِيَةِ","Al-Ghaashiya",0,[["هَلْ أَتَىٰكَ حَدِيثُ ٱلْغَٰشِيَةِ",17],["وُجُوهٌۭ يَوْمَئِذٍ خَٰشِعَةٌ",14],["عَامِلَةٌۭ نَّاصِبَةٌۭ",10],["تَصْلَىٰ نَارًا حَامِيَةًۭ",13],["تُسْقَىٰ مِنْ عَيْنٍ ءَانِيَةٍۢ",13],["لَّيْسَ لَهُمْ طَعَامٌ إِلَّا مِن ضَرِيعٍۢ",19],["لَّا يُسْمِنُ وَلَا يُغْنِى مِن جُوعٍۢ",18],["وُجُوهٌۭ يَوْمَئِذٍۢ نَّاعِمَةٌۭ",14],["لِّسَعْيِهَا رَاضِيَةٌۭ",11],["فِى جَنَّةٍ عَالِيَةٍۢ",10],["لَّا تَسْمَعُ فِيهَا لَٰغِيَةًۭ",15],["فِيهَا عَيْنٌۭ جَارِيَةٌۭ",12],["فِيهَا سُرُرٌۭ مَّرْفُوعَةٌۭ",13],["وَأَكْوَابٌۭ مَّوْضُوعَةٌۭ",12],["وَنَمَارِقُ مَصْفُوفَةٌۭ",12],["وَزَرَابِىُّ مَبْثُوثَةٌ",12],["أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ",25],["وَإِلَى ٱلسَّمَآءِ كَيْفَ رُفِعَتْ",17],["وَإِلَى ٱلْجِبَالِ كَيْفَ نُصِبَتْ",17],["وَإِلَى ٱلْأَرْضِ كَيْفَ سُطِحَتْ",16],["فَذَكِّرْ إِنَّمَآ أَنتَ مُذَكِّرٌۭ",15],["لَّسْتَ عَلَيْهِم بِمُصَيْطِرٍ",14],["إِلَّا مَن تَوَلَّىٰ وَكَفَرَ",13],["فَيُعَذِّبُهُ ٱللَّهُ ٱلْعَذَابَ ٱلْأَكْبَرَ",22],["إِنَّ إِلَيْنَآ إِيَابَهُمْ",13],["ثُمَّ إِنَّ عَلَيْنَا حِسَابَهُم",15]]],[89,"الفجر","الفَجۡرِ","Al-Fajr",0,[["وَٱلْفَجْرِ",6],["وَلَيَالٍ عَشْرٍۢ",8],["وَٱلشَّفْعِ وَٱلْوَتْرِ",12],["وَٱلَّيْلِ إِذَا يَسْرِ",12],["هَلْ فِى ذَٰلِكَ قَسَمٌۭ لِّذِى حِجْرٍ",16],["أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِعَادٍ",18],["إِرَمَ ذَاتِ ٱلْعِمَادِ",12],["ٱلَّتِى لَمْ يُخْلَقْ مِثْلُهَا فِى ٱلْبِلَٰدِ",23],["وَثَمُودَ ٱلَّذِينَ جَابُوا۟ ٱلصَّخْرَ بِٱلْوَادِ",26],["وَفِرْعَوْنَ ذِى ٱلْأَوْتَادِ",15],["ٱلَّذِينَ طَغَوْا۟ فِى ٱلْبِلَٰدِ",17],["فَأَكْثَرُوا۟ فِيهَا ٱلْفَسَادَ",17],["فَصَبَّ عَلَيْهِمْ رَبُّكَ سَوْطَ عَذَابٍ",18],["إِنَّ رَبَّكَ لَبِٱلْمِرْصَادِ",14],["فَأَمَّا ٱلْإِنسَٰنُ إِذَا مَا ٱبْتَلَىٰهُ رَبُّهُۥ فَأَكْرَمَهُۥ وَنَعَّمَهُۥ فَيَقُولُ رَبِّىٓ أَكْرَمَنِ",49],["وَأَمَّآ إِذَا مَا ٱبْتَلَىٰهُ فَقَدَرَ عَلَيْهِ رِزْقَهُۥ فَيَقُولُ رَبِّىٓ أَهَٰنَنِ",40],["كَلَّا ۖ بَل لَّا تُكْرِمُونَ ٱلْيَتِيمَ",19],["وَلَا تَحَٰٓضُّونَ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ",23],["وَتَأْكُلُونَ ٱلتُّرَاثَ أَكْلًۭا لَّمًّۭا",20],["وَتُحِبُّونَ ٱلْمَالَ حُبًّۭا جَمًّۭا",17],["كَلَّآ إِذَا دُكَّتِ ٱلْأَرْضُ دَكًّۭا دَكًّۭا",20],["وَجَآءَ رَبُّكَ وَٱلْمَلَكُ صَفًّۭا صَفًّۭا",19],["وَجِا۟ىٓءَ يَوْمَئِذٍۭ بِجَهَنَّمَ ۚ يَوْمَئِذٍۢ يَتَذَكَّرُ ٱلْإِنسَٰنُ وَأَنَّىٰ لَهُ ٱلذِّكْرَىٰ",43],["يَقُولُ يَٰلَيْتَنِى قَدَّمْتُ لِحَيَاتِى",21],["فَيَوْمَئِذٍۢ لَّا يُعَذِّبُ عَذَابَهُۥٓ أَحَدٌۭ",20],["وَلَا يُوثِقُ وَثَاقَهُۥٓ أَحَدٌۭ",15],["يَٰٓأَيَّتُهَا ٱلنَّفْسُ ٱلْمُطْمَئِنَّةُ",20],["ٱرْجِعِىٓ إِلَىٰ رَبِّكِ رَاضِيَةًۭ مَّرْضِيَّةًۭ",21],["فَٱدْخُلِى فِى عِبَٰدِى",13],["وَٱدْخُلِى جَنَّتِى",10]]],[90,"البلد","البَلَدِ","Al-Balad",0,[["لَآ أُقْسِمُ بِهَٰذَا ٱلْبَلَدِ",15],["وَأَنتَ حِلٌّۢ بِهَٰذَا ٱلْبَلَدِ",15],["وَوَالِدٍۢ وَمَا وَلَدَ",11],["لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِى كَبَدٍ",20],["أَيَحْسَبُ أَن لَّن يَقْدِرَ عَلَيْهِ أَحَدٌۭ",20],["يَقُولُ أَهْلَكْتُ مَالًۭا لُّبَدًا",17],["أَيَحْسَبُ أَن لَّمْ يَرَهُۥٓ أَحَدٌ",15],["أَلَمْ نَجْعَل لَّهُۥ عَيْنَيْنِ",14],["وَلِسَانًۭا وَشَفَتَيْنِ",12],["وَهَدَيْنَٰهُ ٱلنَّجْدَيْنِ",14],["فَلَا ٱقْتَحَمَ ٱلْعَقَبَةَ",14],["وَمَآ أَدْرَىٰكَ مَا ٱلْعَقَبَةُ",16],["فَكُّ رَقَبَةٍ",6],["أَوْ إِطْعَٰمٌۭ فِى يَوْمٍۢ ذِى مَسْغَبَةٍۢ",19],["يَتِيمًۭا ذَا مَقْرَبَةٍ",12],["أَوْ مِسْكِينًۭا ذَا مَتْرَبَةٍۢ",15],["ثُمَّ كَانَ مِنَ ٱلَّذِينَ ءَامَنُوا۟ وَتَوَاصَوْا۟ بِٱلصَّبْرِ وَتَوَاصَوْا۟ بِٱلْمَرْحَمَةِ",45],["أُو۟لَٰٓئِكَ أَصْحَٰبُ ٱلْمَيْمَنَةِ",17],["وَٱلَّذِينَ كَفَرُوا۟ بِـَٔايَٰتِنَا هُمْ أَصْحَٰبُ ٱلْمَشْـَٔمَةِ",32],["عَلَيْهِمْ نَارٌۭ مُّؤْصَدَةٌۢ",13]]],[91,"الشمس","الشَّمۡسِ","Ash-Shams",0,[["وَٱلشَّمْسِ وَضُحَىٰهَا",12],["وَٱلْقَمَرِ إِذَا تَلَىٰهَا",14],["وَٱلنَّهَارِ إِذَا جَلَّىٰهَا",15],["وَٱلَّيْلِ إِذَا يَغْشَىٰهَا",15],["وَٱلسَّمَآءِ وَمَا بَنَىٰهَا",15],["وَٱلْأَرْضِ وَمَا طَحَىٰهَا",14],["وَنَفْسٍۢ وَمَا سَوَّىٰهَا",12],["فَأَلْهَمَهَا فُجُورَهَا وَتَقْوَىٰهَا",20],["قَدْ أَفْلَحَ مَن زَكَّىٰهَا",13],["وَقَدْ خَابَ مَن دَسَّىٰهَا",13],["كَذَّبَتْ ثَمُودُ بِطَغْوَىٰهَآ",15],["إِذِ ٱنۢبَعَثَ أَشْقَىٰهَا",13],["فَقَالَ لَهُمْ رَسُولُ ٱللَّهِ نَاقَةَ ٱللَّهِ وَسُقْيَٰهَا",30],["فَكَذَّبُوهُ فَعَقَرُوهَا فَدَمْدَمَ عَلَيْهِمْ رَبُّهُم بِذَنۢبِهِمْ فَسَوَّىٰهَا",39],["وَلَا يَخَافُ عُقْبَٰهَا",13]]],[92,"الليل","اللَّيۡلِ","Al-Lail",0,[["وَٱلَّيْلِ إِذَا يَغْشَىٰ",13],["وَٱلنَّهَارِ إِذَا تَجَلَّىٰ",14],["وَمَا خَلَقَ ٱلذَّكَرَ وَٱلْأُنثَىٰٓ",18],["إِنَّ سَعْيَكُمْ لَشَتَّىٰ",11],["فَأَمَّا مَنْ أَعْطَىٰ وَٱتَّقَىٰ",15],["وَصَدَّقَ بِٱلْحُسْنَىٰ",11],["فَسَنُيَسِّرُهُۥ لِلْيُسْرَىٰ",13],["وَأَمَّا مَنۢ بَخِلَ وَٱسْتَغْنَىٰ",16],["وَكَذَّبَ بِٱلْحُسْنَىٰ",11],["فَسَنُيَسِّرُهُۥ لِلْعُسْرَىٰ",13],["وَمَا يُغْنِى عَنْهُ مَالُهُۥٓ إِذَا تَرَدَّىٰٓ",21],["إِنَّ عَلَيْنَا لَلْهُدَىٰ",12],["وَإِنَّ لَنَا لَلْءَاخِرَةَ وَٱلْأُولَىٰ",19],["فَأَنذَرْتُكُمْ نَارًۭا تَلَظَّىٰ",16],["لَا يَصْلَىٰهَآ إِلَّا ٱلْأَشْقَى",17],["ٱلَّذِى كَذَّبَ وَتَوَلَّىٰ",12],["وَسَيُجَنَّبُهَا ٱلْأَتْقَى",14],["ٱلَّذِى يُؤْتِى مَالَهُۥ يَتَزَكَّىٰ",17],["وَمَا لِأَحَدٍ عِندَهُۥ مِن نِّعْمَةٍۢ تُجْزَىٰٓ",21],["إِلَّا ٱبْتِغَآءَ وَجْهِ رَبِّهِ ٱلْأَعْلَىٰ",21],["وَلَسَوْفَ يَرْضَىٰ",9]]],[93,"الضحى","الضُّحَىٰ","Ad-Dhuhaa",0,[["وَٱلضُّحَىٰ",6],["وَٱلَّيْلِ إِذَا سَجَىٰ",12],["مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ",15],["وَلَلْءَاخِرَةُ خَيْرٌۭ لَّكَ مِنَ ٱلْأُولَىٰ",20],["وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ",18],["أَلَمْ يَجِدْكَ يَتِيمًۭا فَـَٔاوَىٰ",16],["وَوَجَدَكَ ضَآلًّۭا فَهَدَىٰ",13],["وَوَجَدَكَ عَآئِلًۭا فَأَغْنَىٰ",15],["فَأَمَّا ٱلْيَتِيمَ فَلَا تَقْهَرْ",17],["وَأَمَّا ٱلسَّآئِلَ فَلَا تَنْهَرْ",17],["وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ",16]]],[94,"الشرح","الشَّرۡحِ","Ash-Sharh",0,[["أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",13],["وَوَضَعْنَا عَنكَ وِزْرَكَ",13],["ٱلَّذِىٓ أَنقَضَ ظَهْرَكَ",12],["وَرَفَعْنَا لَكَ ذِكْرَكَ",12],["فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",14],["إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا",13],["فَإِذَا فَرَغْتَ فَٱنصَبْ",13],["وَإِلَىٰ رَبِّكَ فَٱرْغَب",12]]],[95,"التين","التِّينِ","At-Tin",0,[["وَٱلتِّينِ وَٱلزَّيْتُونِ",14],["وَطُورِ سِينِينَ",9],["وَهَٰذَا ٱلْبَلَدِ ٱلْأَمِينِ",15],["لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍۢ",26],["ثُمَّ رَدَدْنَٰهُ أَسْفَلَ سَٰفِلِينَ",18],["إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍۢ",42],["فَمَا يُكَذِّبُكَ بَعْدُ بِٱلدِّينِ",17],["أَلَيْسَ ٱللَّهُ بِأَحْكَمِ ٱلْحَٰكِمِينَ",21]]],[96,"العلق","العَلَقِ","Al-Alaq",0,[["ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ",18],["خَلَقَ ٱلْإِنسَٰنَ مِنْ عَلَقٍ",15],["ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ",14],["ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ",13],["عَلَّمَ ٱلْإِنسَٰنَ مَا لَمْ يَعْلَمْ",18],["كَلَّآ إِنَّ ٱلْإِنسَٰنَ لَيَطْغَىٰٓ",17],["أَن رَّءَاهُ ٱسْتَغْنَىٰٓ",11],["إِنَّ إِلَىٰ رَبِّكَ ٱلرُّجْعَىٰٓ",14],["أَرَءَيْتَ ٱلَّذِى يَنْهَىٰ",13],["عَبْدًا إِذَا صَلَّىٰٓ",10],["أَرَءَيْتَ إِن كَانَ عَلَى ٱلْهُدَىٰٓ",18],["أَوْ أَمَرَ بِٱلتَّقْوَىٰٓ",12],["أَرَءَيْتَ إِن كَذَّبَ وَتَوَلَّىٰٓ",15],["أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ",17],["كَلَّا لَئِن لَّمْ يَنتَهِ لَنَسْفَعًۢا بِٱلنَّاصِيَةِ",26],["نَاصِيَةٍۢ كَٰذِبَةٍ خَاطِئَةٍۢ",15],["فَلْيَدْعُ نَادِيَهُۥ",10],["سَنَدْعُ ٱلزَّبَانِيَةَ",12],["كَلَّا لَا تُطِعْهُ وَٱسْجُدْ وَٱقْتَرِب ۩",20]]],[97,"القدر","القَدۡرِ","Al-Qadr",0,[["إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ",21],["وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ",19],["لَيْلَةُ ٱلْقَدْرِ خَيْرٌۭ مِّنْ أَلْفِ شَهْرٍۢ",20],["تَنَزَّلُ ٱلْمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍۢ",37],["سَلَٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ",18]]],[98,"البينة","البَيِّنَةِ","Al-Bayyina",1,[["لَمْ يَكُنِ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَٰبِ وَٱلْمُشْرِكِينَ مُنفَكِّينَ حَتَّىٰ تَأْتِيَهُمُ ٱلْبَيِّنَةُ",56],["رَسُولٌۭ مِّنَ ٱللَّهِ يَتْلُوا۟ صُحُفًۭا مُّطَهَّرَةًۭ",23],["فِيهَا كُتُبٌۭ قَيِّمَةٌۭ",11],["وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبَ إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ",45],["وَمَآ أُمِرُوٓا۟ إِلَّا لِيَعْبُدُوا۟ ٱللَّهَ مُخْلِصِينَ لَهُ ٱلدِّينَ حُنَفَآءَ وَيُقِيمُوا۟ ٱلصَّلَوٰةَ وَيُؤْتُوا۟ ٱلزَّكَوٰةَ ۚ وَذَٰلِكَ دِينُ ٱلْقَيِّمَةِ",78],["إِنَّ ٱلَّذِينَ كَفَرُوا۟ مِنْ أَهْلِ ٱلْكِتَٰبِ وَٱلْمُشْرِكِينَ فِى نَارِ جَهَنَّمَ خَٰلِدِينَ فِيهَآ ۚ أُو۟لَٰٓئِكَ هُمْ شَرُّ ٱلْبَرِيَّةِ",66],["إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ أُو۟لَٰٓئِكَ هُمْ خَيْرُ ٱلْبَرِيَّةِ",42],["جَزَآؤُهُمْ عِندَ رَبِّهِمْ جَنَّٰتُ عَدْنٍۢ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ خَٰلِدِينَ فِيهَآ أَبَدًۭا ۖ رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ ۚ ذَٰلِكَ لِمَنْ خَشِىَ رَبَّهُۥ",83]]],[99,"الزلزلة","الزَّلۡزَلَةِ","Az-Zalzala",1,[["إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا",20],["وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا",18],["وَقَالَ ٱلْإِنسَٰنُ مَا لَهَا",16],["يَوْمَئِذٍۢ تُحَدِّثُ أَخْبَارَهَا",16],["بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا",13],["يَوْمَئِذٍۢ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًۭا لِّيُرَوْا۟ أَعْمَٰلَهُمْ",32],["فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًۭا يَرَهُۥ",22],["وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍۢ شَرًّۭا يَرَهُۥ",21]]],[100,"العاديات","العَادِيَاتِ","Al-Aadiyaat",0,[["وَٱلْعَٰدِيَٰتِ ضَبْحًۭا",13],["فَٱلْمُورِيَٰتِ قَدْحًۭا",13],["فَٱلْمُغِيرَٰتِ صُبْحًۭا",13],["فَأَثَرْنَ بِهِۦ نَقْعًۭا",11],["فَوَسَطْنَ بِهِۦ جَمْعًا",11],["إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ لَكَنُودٌۭ",18],["وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدٌۭ",15],["وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ",17],["۞ أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِى ٱلْقُبُورِ",25],["وَحُصِّلَ مَا فِى ٱلصُّدُورِ",14],["إِنَّ رَبَّهُم بِهِمْ يَوْمَئِذٍۢ لَّخَبِيرٌۢ",19]]],[101,"القارعة","القَارِعَةِ","Al-Qaari'a",0,[["ٱلْقَارِعَةُ",7],["مَا ٱلْقَارِعَةُ",9],["وَمَآ أَدْرَىٰكَ مَا ٱلْقَارِعَةُ",17],["يَوْمَ يَكُونُ ٱلنَّاسُ كَٱلْفَرَاشِ ٱلْمَبْثُوثِ",26],["وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ ٱلْمَنفُوشِ",24],["فَأَمَّا مَن ثَقُلَتْ مَوَٰزِينُهُۥ",17],["فَهُوَ فِى عِيشَةٍۢ رَّاضِيَةٍۢ",14],["وَأَمَّا مَنْ خَفَّتْ مَوَٰزِينُهُۥ",16],["فَأُمُّهُۥ هَاوِيَةٌۭ",9],["وَمَآ أَدْرَىٰكَ مَا هِيَهْ",13],["نَارٌ حَامِيَةٌۢ",8]]],[102,"التكاثر","التَّكَاثُرِ","At-Takaathur",0,[["أَلْهَىٰكُمُ ٱلتَّكَاثُرُ",13],["حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ",14],["كَلَّا سَوْفَ تَعْلَمُونَ",12],["ثُمَّ كَلَّا سَوْفَ تَعْلَمُونَ",14],["كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ",20],["لَتَرَوُنَّ ٱلْجَحِيمَ",11],["ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ",18],["ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ عَنِ ٱلنَّعِيمِ",21]]],[103,"العصر","العَصۡرِ","Al-Asr",0,[["وَٱلْعَصْرِ",6],["إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ",15],["إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ",52]]],[104,"الهمزة","الهُمَزَةِ","Al-Humaza",0,[["وَيْلٌۭ لِّكُلِّ هُمَزَةٍۢ لُّمَزَةٍ",14],["ٱلَّذِى جَمَعَ مَالًۭا وَعَدَّدَهُۥ",16],["يَحْسَبُ أَنَّ مَالَهُۥٓ أَخْلَدَهُۥ",15],["كَلَّا ۖ لَيُنۢبَذَنَّ فِى ٱلْحُطَمَةِ",17],["وَمَآ أَدْرَىٰكَ مَا ٱلْحُطَمَةُ",16],["نَارُ ٱللَّهِ ٱلْمُوقَدَةُ",14],["ٱلَّتِى تَطَّلِعُ عَلَى ٱلْأَفْـِٔدَةِ",18],["إِنَّهَا عَلَيْهِم مُّؤْصَدَةٌۭ",14],["فِى عَمَدٍۢ مُّمَدَّدَةٍۭ",10]]],[105,"الفيل","الفِيلِ","Al-Fil",0,[["أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَٰبِ ٱلْفِيلِ",25],["أَلَمْ يَجْعَلْ كَيْدَهُمْ فِى تَضْلِيلٍۢ",19],["وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ",20],["تَرْمِيهِم بِحِجَارَةٍۢ مِّن سِجِّيلٍۢ",18],["فَجَعَلَهُمْ كَعَصْفٍۢ مَّأْكُولٍۭ",15]]],[106,"قريش","قُرَيۡشٍ","Quraish",0,[["لِإِيلَٰفِ قُرَيْشٍ",10],["إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ",23],["فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ",18],["ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍۢ وَءَامَنَهُم مِّنْ خَوْفٍۭ",26]]],[107,"الماعون","المَاعُونِ","Al-Maa'un",0,[["أَرَءَيْتَ ٱلَّذِى يُكَذِّبُ بِٱلدِّينِ",19],["فَذَٰلِكَ ٱلَّذِى يَدُعُّ ٱلْيَتِيمَ",17],["وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ",20],["فَوَيْلٌۭ لِّلْمُصَلِّينَ",11],["ٱلَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ",20],["ٱلَّذِينَ هُمْ يُرَآءُونَ",13],["وَيَمْنَعُونَ ٱلْمَاعُونَ",14]]],[108,"الكوثر","الكَوۡثَرِ","Al-Kawthar",0,[["إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ",16],["فَصَلِّ لِرَبِّكَ وَٱنْحَرْ",12],["إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ",15]]],[109,"الكافرون","الكَافِرُونَ","Al-Kaafiroon",0,[["قُلْ يَٰٓأَيُّهَا ٱلْكَٰفِرُونَ",16],["لَآ أَعْبُدُ مَا تَعْبُدُونَ",14],["وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ",19],["وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ",17],["وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ",19],["لَكُمْ دِينُكُمْ وَلِىَ دِينِ",14]]],[110,"النصر","النَّصۡرِ","An-Nasr",1,[["إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ",19],["وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًۭا",31],["فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ ۚ إِنَّهُۥ كَانَ تَوَّابًۢا",30]]],[111,"المسد","المَسَدِ","Al-Masad",0,[["تَبَّتْ يَدَآ أَبِى لَهَبٍۢ وَتَبَّ",15],["مَآ أَغْنَىٰ عَنْهُ مَالُهُۥ وَمَا كَسَبَ",19],["سَيَصْلَىٰ نَارًۭا ذَاتَ لَهَبٍۢ",15],["وَٱمْرَأَتُهُۥ حَمَّالَةَ ٱلْحَطَبِ",17],["فِى جِيدِهَا حَبْلٌۭ مِّن مَّسَدٍۭ",15]]],[112,"الإخلاص","الإِخۡلَاصِ","Al-Ikhlaas",0,[["قُلْ هُوَ ٱللَّهُ أَحَدٌ",11],["ٱللَّهُ ٱلصَّمَدُ",9],["لَمْ يَلِدْ وَلَمْ يُولَدْ",12],["وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",15]]],[113,"الفلق","الفَلَقِ","Al-Falaq",0,[["قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",14],["مِن شَرِّ مَا خَلَقَ",9],["وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",15],["وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ",20],["وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",15]]],[114,"الناس","النَّاسِ","An-Naas",0,[["قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",14],["مَلِكِ ٱلنَّاسِ",8],["إِلَٰهِ ٱلنَّاسِ",8],["مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ",17],["ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ",20],["مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",13]]]];
+const SURAHS = RAW_SURAHS.map(r => {
+  const ayahs = r[5].map((a, i) => ({ num: i + 1, text: a[0], letters: a[1], hasanat: a[1] * 10 }));
+  const totalLetters = ayahs.reduce((s, x) => s + x.letters, 0);
+  return {
+    number: r[0], plainName: r[1], shortName: r[2], englishName: r[3],
+    revelationType: r[4] === 0 ? "مكية" : "مدنية",
+    revelationEn: r[4] === 0 ? "Meccan" : "Medinan",
+    ayahs, numberOfAyahs: ayahs.length, totalLetters, totalHasanat: totalLetters * 10,
+    searchName: normalizeArabic(r[1])
+  };
+});
+function getSurah(num) { return SURAHS.find(s => s.number === Number(num)); }
+
+const AVATARS = [
+  { id:"illustrated", ar:"قارئ القرآن", en:"Quran Reader", emoji:"", isSvg:true, bg:"linear-gradient(135deg,#E7F6F1,#FFF4D1)" },
+  { id:"star", ar:"نجم مشرق", en:"Bright Star", emoji:"🌟", isSvg:false, bg:"linear-gradient(135deg,#FFF4D1,#FFE082)" },
+  { id:"moon", ar:"قمر هادئ", en:"Calm Moon", emoji:"🌙", isSvg:false, bg:"linear-gradient(135deg,#E8F4FA,#BFE3F4)" },
+  { id:"lion", ar:"شجاع همّام", en:"Brave Lion", emoji:"🦁", isSvg:false, bg:"linear-gradient(135deg,#FFF0EC,#FFD2C4)" },
+  { id:"flower", ar:"زهرة متألقة", en:"Shining Flower", emoji:"🌸", isSvg:false, bg:"linear-gradient(135deg,#FDF2F8,#FBCFE8)" }
+];
+const QUICK_NAMES = {
+  ar: { boy:["بطل القرآن","نجم التلاوة","فارس النبأ","قارئ صغير"], girl:["بطلة القرآن","نجمة التلاوة","أميرة النبأ","قارئة صغيرة"] },
+  en: { boy:["Quran Champion","Recitation Star","An-Naba Knight","Young Reader"], girl:["Quran Princess","Shining Star","An-Naba Princess","Young Reader"] }
+};
+const DAILY_GOALS = [
+  { v:800, ar:"بداية لطيفة", en:"Gentle Start", subAr:"سورتان قصيرتان يومياً", subEn:"2 short Surahs daily", icon:"🌱" },
+  { v:1500, ar:"هدف ممتاز", en:"Great Goal", subAr:"مناسب للحفظ المتوازن", subEn:"Balanced daily goal", icon:"⭐" },
+  { v:3000, ar:"تحدي الأبطال", en:"Champion Goal", subAr:"للمراجعة القوية", subEn:"Strong review & rewards", icon:"🏆" }
+];
+const RECITERS = [
+  { id:"alafasy", shortName:"مشاري العفاسي", name:"الشيخ مشاري راشد العفاسي", folder:"Alafasy_128kbps", tagAr:"الأكثر هدوءاً", tagEn:"Calmest" },
+  { id:"husary", shortName:"الشيخ الحصري", name:"الشيخ محمود خليل الحصري", folder:"Husary_128kbps", tagAr:"مثالي للحفظ", tagEn:"Best for Hifz" },
+  { id:"minshawi", shortName:"الشيخ المنشاوي", name:"الشيخ محمد صديق المنشاوي", folder:"Minshawy_Murattal_128kbps", tagAr:"صوت خاشع", tagEn:"Serene" },
+  { id:"shatri", shortName:"أبو بكر الشاطري", name:"الشيخ أبو بكر الشاطري", folder:"Abu_Bakr_Ash-Shaatree_128kbps", tagAr:"نبرة دافئة", tagEn:"Warm tone" },
+  { id:"muaiqly", shortName:"ماهر المعيقلي", name:"الشيخ ماهر المعيقلي", folder:"MaherAlMuaiqly128kbps", tagAr:"إيقاع سلس", tagEn:"Smooth pace" }
+];
+const RANKS = [
+  { id:"bud", min:0, icon:"🌱", ar:{boy:"برعم الإيمان",girl:"برعمة الإيمان"}, en:{boy:"Faith Sprout",girl:"Faith Blossom"} },
+  { id:"star", min:1500, icon:"⭐", ar:{boy:"نجم التلاوة",girl:"نجمة التلاوة"}, en:{boy:"Recitation Star",girl:"Shining Star"} },
+  { id:"explorer", min:5000, icon:"🧭", ar:{boy:"مستكشف السور",girl:"مستكشفة السور"}, en:{boy:"Surah Explorer",girl:"Surah Explorer"} },
+  { id:"knight", min:15000, icon:"🛡️", ar:{boy:"فارس النبأ",girl:"أميرة النبأ"}, en:{boy:"An-Naba Knight",girl:"An-Naba Princess"} },
+  { id:"hafiz", min:40000, icon:"👑", ar:{boy:"حافظ جزء النبأ",girl:"حافظة جزء النبأ"}, en:{boy:"Juz' Amma Hafiz",girl:"Juz' Amma Hafiza"} },
+  { id:"champion", min:90000, icon:"🏆", ar:{boy:"بطل القرآن",girl:"بطلة القرآن"}, en:{boy:"Quran Champion",girl:"Quran Princess"} }
+];
+const BADGES = [
+  { key:"first_step", icon:"🌟", bonus:200, ar:{boy:"أول خطوة مباركة",girl:"أول خطوة مباركة",d:"استمعت أو قرأت أول آية"}, en:{boy:"First Blessed Step",girl:"First Blessed Step",d:"Read or heard your first verse"} },
+  { key:"hasanat_1000", icon:"🪙", bonus:300, ar:{boy:"ألف حسنة ذهبية",girl:"ألف حسنة ذهبية",d:"تجاوزت 1,000 حسنة"}, en:{boy:"1,000 Hasanat",girl:"1,000 Hasanat",d:"Collected over 1,000 Hasanat"} },
+  { key:"hasanat_5000", icon:"💎", bonus:500, ar:{boy:"جامع الكنوز",girl:"جامعة الكنوز",d:"تجاوزت 5,000 حسنة"}, en:{boy:"Treasure Collector",girl:"Treasure Collector",d:"Passed 5,000 Hasanat"} },
+  { key:"hasanat_25000", icon:"👑", bonus:1000, ar:{boy:"صاحب الجواهر",girl:"صاحبة الجواهر",d:"تجاوزت 25,000 حسنة"}, en:{boy:"Jewel Keeper",girl:"Jewel Princess",d:"Passed 25,000 Hasanat!"} },
+  { key:"voice_hero", icon:"🎙️", bonus:400, ar:{boy:"صوت البلبل",girl:"صوت البلبل الجميل",d:"سمّعت 10 آيات بصوتك"}, en:{boy:"Sweet Voice Hero",girl:"Sweet Voice Princess",d:"Recited 10 verses aloud"} },
+  { key:"naba_hero", icon:"📖", bonus:500, ar:{boy:"بطل سورة النبأ",girl:"بطلة سورة النبأ",d:"أتممت نشاطاً في النبأ"}, en:{boy:"An-Naba Hero",girl:"An-Naba Princess",d:"Played Surah An-Naba"} },
+  { key:"three_surahs", icon:"🕌", bonus:750, ar:{boy:"حافظ 3 سور",girl:"حافظة 3 سور",d:"أكملت 3 سور بنجوم عالية"}, en:{boy:"3 Surahs Keeper",girl:"3 Surahs Keeper",d:"Mastered 3 Surahs"} },
+  { key:"quiz_master", icon:"🧩", bonus:350, ar:{boy:"عبقري أكمل الآية",girl:"عبقرية أكمل الآية",d:"80%+ في أكمل الآية"}, en:{boy:"Quiz Genius",girl:"Quiz Genius",d:"Scored 80%+ in Quiz"} },
+  { key:"order_master", icon:"🔢", bonus:350, ar:{boy:"مهندس ترتيب الآيات",girl:"مهندسة ترتيب الآيات",d:"دقة عالية في الترتيب"}, en:{boy:"Order Master",girl:"Order Master",d:"High score ordering verses"} },
+  { key:"streak_3", icon:"🔥", bonus:600, ar:{boy:"همة لا تنطفئ",girl:"همة لا تنطفئ",d:"3 أيام متتالية"}, en:{boy:"3-Day Streak",girl:"3-Day Streak",d:"Practiced 3 days in a row"} }
+];
+const CHALLENGE_TPLS = [
+  { key:"recite_3", target:3, reward:300, icon:"🎤", ar:{boy:"سمّع 3 آيات بصوتك",girl:"سمّعي 3 آيات بصوتكِ"}, en:"Recite 3 verses aloud" },
+  { key:"listen_5", target:5, reward:250, icon:"🎧", ar:{boy:"استمع بخشوع لـ 5 آيات",girl:"استمعي بخشوع لـ 5 آيات"}, en:"Listen to 5 verses" },
+  { key:"play_quiz", target:1, reward:350, icon:"🧩", ar:{boy:"العب تحدي أكمل الآية",girl:"العبي تحدي أكمل الآية"}, en:"Play Complete the Verse" },
+  { key:"play_order", target:1, reward:350, icon:"🔢", ar:{boy:"رتّب آيات من سورة",girl:"رتّبي آيات من سورة"}, en:"Order verses of a Surah" }
+];
+const PRAISES = {
+  ar: {
+    boy:["أحسنت يا بطل! تلاوتك تثلج الصدر 💚","ما شاء الله عليك يا بطل! 🌟","بارك الله فيك يا فارس القرآن! ✨","ممتاز يا بطل! الحسنات تزيد مع كل حرف 🪙"],
+    girl:["أحسنتِ يا بطلة! تلاوتكِ تثلج الصدر 💚","ما شاء الله عليكِ يا أميرة القرآن! 🌟","بارك الله فيكِ يا بطلة! ✨","ممتازة يا بطلة! الحسنات تزيد مع كل حرف 🪙"]
+  },
+  en: {
+    boy:["Great job, Champion! 🌟","MashaAllah, awesome recitation, Hero! 💚","Brilliant! +10 Hasanat per letter! 🪙","Keep going, Quran Knight! 🚀"],
+    girl:["Great job, Princess! 🌟","MashaAllah, wonderful recitation, Champion! 💚","Brilliant! +10 Hasanat per letter! 🪙","Keep going, An-Naba Princess! 🚀"]
+  }
+};
+
+function heroBoySvg(size) {
+  return '<svg viewBox="0 0 120 120" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#E7F6F1"/><circle cx="96" cy="24" r="10" fill="#F5B942"/><circle cx="92" cy="22" r="8" fill="#E7F6F1"/><ellipse cx="60" cy="116" rx="38" ry="28" fill="#fff" stroke="#0F6B5B" stroke-width="2"/><circle cx="60" cy="60" r="26" fill="#F7CFA9"/><path d="M35 55 Q36 32 60 32 Q84 32 85 55 Q80 42 60 41 Q40 42 35 55 Z" fill="#2A1F1A"/><path d="M36 47 Q38 24 60 24 Q82 24 84 47 Z" fill="#fff" stroke="#188F79" stroke-width="2"/><circle cx="50" cy="60" r="3.4" fill="#1B302C"/><circle cx="70" cy="60" r="3.4" fill="#1B302C"/><path d="M51 69 Q60 77 69 69" fill="none" stroke="#9A4E3B" stroke-width="2.5" stroke-linecap="round"/><path d="M38 96 L60 102 L82 96 L82 114 L60 120 L38 114 Z" fill="#0F6B5B" stroke="#F5B942" stroke-width="2"/></svg>';
+}
+function renderAvatarInner(id, size) { const o = AVATARS.find(a=>a.id===id)||AVATARS[0]; return o.isSvg ? heroBoySvg(size) : o.emoji; }
+function oasisBgSvg() { return '<svg viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="140" cy="90" r="55" fill="#F5B942" opacity="0.45"/><circle cx="162" cy="82" r="46" fill="#0F6B5B"/><path d="M260 60 L264 72 L276 76 L264 80 L260 92 L256 80 L244 76 L256 72 Z" fill="#FFE082"/><path d="M740 50 L744 62 L756 66 L744 70 L740 82 L736 70 L724 66 L736 62 Z" fill="#FFE082"/><path d="M0 245 Q120 180 240 245 Q360 165 480 245 Q600 180 720 245 Q860 155 1000 245 L1000 320 L0 320 Z" fill="#094D41" opacity="0.5"/></svg>'; }
+function treasureSvg(size) { return '<svg viewBox="0 0 120 120" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="54" r="46" fill="#FFF4D1"/><path d="M24 58 Q60 22 96 58 Z" fill="#D99B26" stroke="#7D4F00" stroke-width="3"/><rect x="22" y="56" width="76" height="42" rx="10" fill="#B76E22" stroke="#7D4F00" stroke-width="3"/><rect x="22" y="56" width="76" height="10" fill="#F5B942"/><rect x="50" y="60" width="20" height="22" rx="6" fill="#F5B942" stroke="#7D4F00" stroke-width="2.5"/><circle cx="60" cy="70" r="3.5" fill="#7D4F00"/></svg>'; }
+
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function fmt(n) { return Number(n||0).toLocaleString("en-US"); }
+function pad3(n) { return String(n).padStart(3, "0"); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function stripDiacritics(str) { return String(str||"").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u06DF-\u06E8\u06EA-\u06ED]/g,"").replace(/ٱ/g,"ا").trim(); }
+function normalizeArabic(str) { return stripDiacritics(str).replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\u0621-\u064A\s]/g," ").replace(/\s+/g," ").trim(); }
+function levenshtein(a,b){if(a===b)return 0;if(!a.length)return b.length;if(!b.length)return a.length;const dp=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=i-1;dp[0]=i;for(let j=1;j<=b.length;j++){const t=dp[j];dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t;}}return dp[b.length];}
+function compareRecitation(exp,sp){const ws=exp.trim().split(/\s+/).filter(Boolean),sws=normalizeArabic(sp).split(/\s+/).filter(Boolean),used=new Set();let m=0;const results=ws.map(w=>{const t=normalizeArabic(w);if(!t)return{w,ok:true};let best=0,bi=-1;for(let j=0;j<sws.length;j++){if(used.has(j))continue;const sw=sws[j],ml=Math.max(t.length,sw.length);let sim=ml?1-levenshtein(t,sw)/ml:1;if(t.length>=3&&(sw.includes(t)||t.includes(sw)))sim=Math.max(sim,0.78);if(sim>best){best=sim;bi=j;}}const ok=best>=0.55;if(ok){m++;if(bi>=0)used.add(bi);}return{w,ok};});return{accuracy:Math.min(100,Math.round((m/Math.max(1,ws.length))*100)),results};}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function getReciter(id){return RECITERS.find(r=>r.id===id)||RECITERS[0];}
+function getAyahUrl(rid,sn,an){return "https://everyayah.com/data/"+getReciter(rid).folder+"/"+pad3(sn)+pad3(an)+".mp3";}
+function getBismillahUrl(rid){return "https://everyayah.com/data/"+getReciter(rid).folder+"/001001.mp3";}
+function defaultNameFor(g, l) { return l==="en" ? (g==="girl"?"Quran Princess":"Quran Champion") : (g==="girl"?"بطلة القرآن":"بطل القرآن"); }
+function getRankInfo(total, g, l) {
+  let cur = RANKS[0], next = RANKS[1];
+  for (let i=0;i<RANKS.length;i++) if (total>=RANKS[i].min) { cur=RANKS[i]; next=RANKS[i+1]||null; }
+  return { curTitle:cur[l][g], nextTitle:next?next[l][g]:null, curIcon:cur.icon, curId:cur.id, pct:next?Math.min(100,Math.round(((total-cur.min)/(next.min-cur.min))*100)):100 };
+}
+function praiseMsg() {
+  const pool = PRAISES[state.lang][state.gender];
+  const base = pool[Math.floor(Math.random()*pool.length)];
+  const defBoy = defaultNameFor("boy", state.lang), defGirl = defaultNameFor("girl", state.lang);
+  return (state.name && state.name!==defBoy && state.name!==defGirl && state.name!=="بطل القرآن" && state.name!=="بطلة القرآن") ? state.name + " — " + base : base;
+}
+function retryMsg() {
+  if (state.lang==="en") return "Nice try, " + state.name + "! Listen once more & try again 💚";
+  return state.gender==="girl" ? "محاولة جميلة يا " + state.name + "! اسمعي الآية مرة أخرى وجربي تاني 💚" : "محاولة جميلة يا " + state.name + "! اسمع الآية مرة أخرى وجرب تاني 💚";
+}
+
+// State
+const STORAGE_KEY = "global_juz_amma_v3";
+function freshChallenges(d){return CHALLENGE_TPLS.map(t=>({key:t.key,date:d,progress:0,target:t.target,reward:t.reward,completed:false,claimed:false}));}
+function defaultState(){const t=todayStr();return{name:"بطل القرآن",gender:"boy",lang:"ar",accessUnlocked:false,avatarIcon:"illustrated",onboardingDone:false,totalHasanat:0,totalLetters:0,totalAyahsRecited:0,totalAyahsMastered:0,currentStreak:1,bestStreak:1,lastActiveDate:t,dailyGoal:1500,dailyHasanat:0,reciter:"alafasy",speed:"1",chestClaimedDate:"",surahProgress:{},unlockedBadges:[],challenges:freshChallenges(t),events:[]};}
+function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return defaultState();const s=Object.assign(defaultState(),JSON.parse(raw));const t=todayStr();if(s.lastActiveDate!==t){const d=Math.round((new Date(t+"T00:00:00Z")-new Date((s.lastActiveDate||t)+"T00:00:00Z"))/86400000);s.currentStreak=d===1?(s.currentStreak||1)+1:1;s.bestStreak=Math.max(s.bestStreak||1,s.currentStreak);s.lastActiveDate=t;s.dailyHasanat=0;s.challenges=freshChallenges(t);}if(!Array.isArray(s.challenges)||!s.challenges.length)s.challenges=freshChallenges(t);return s;}catch{return defaultState();}}
+let state = loadState();
+function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{}}
+function getSP(n){if(!state.surahProgress[n])state.surahProgress[n]={stars:0,listenCount:0,reciteCount:0,quizBest:0,orderBest:0,mastered:[],recited:[],earned:0,completed:false};return state.surahProgress[n];}
+function applyDocLang(){document.documentElement.lang=state.lang;document.documentElement.dir=state.lang==="en"?"ltr":"rtl";}
+
+// Sound & Confetti
+let audioCtx=null;
+function getCtx(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});return audioCtx;}catch{return null;}}
+function tone(fs,t,d){const c=getCtx();if(!c)return;const n=c.currentTime;fs.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.setValueAtTime(f,n+i*0.08);g.gain.setValueAtTime(0.001,n+i*0.08);g.gain.exponentialRampToValueAtTime(0.09,n+i*0.08+0.02);g.gain.exponentialRampToValueAtTime(0.001,n+i*0.08+d);o.connect(g);g.connect(c.destination);o.start(n+i*0.08);o.stop(n+i*0.08+d+0.03);});}
+function playChime(){tone([587.33,880,1174.66],"sine",0.35);}
+function playFanfare(){tone([523.25,659.25,783.99,1046.5],"triangle",0.55);}
+function playTryAgain(){tone([340,280],"sine",0.2);}
+function playClick(){tone([520],"sine",0.07);}
+
+const confettiCanvas=document.getElementById("confetti-canvas"),cctx=confettiCanvas.getContext("2d");let particles=[],confettiRun=false;
+function fireConfetti(big){confettiCanvas.width=window.innerWidth;confettiCanvas.height=window.innerHeight;const cs=["#0F6B5B","#188F79","#F5B942","#D99B26","#E06D53","#FFFFFF"];for(let i=0;i<(big?95:42);i++){const a=Math.random()*Math.PI-Math.PI/2,sp=(big?9:6)+Math.random()*(big?9:5);particles.push({x:window.innerWidth/2,y:window.innerHeight*0.58,vx:Math.sin(a)*sp*(Math.random()>.5?1:-1)*1.15,vy:-Math.abs(Math.cos(a)*sp)-4,size:6+Math.random()*6,color:cs[i%cs.length],rot:Math.random()*6.28,vrot:(Math.random()-.5)*.25,life:1});}if(!confettiRun){confettiRun=true;requestAnimationFrame(tickConf);}}
+function tickConf(){cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.28;p.rot+=p.vrot;p.life-=0.012;cctx.save();cctx.globalAlpha=Math.max(0,p.life);cctx.translate(p.x,p.y);cctx.rotate(p.rot);cctx.fillStyle=p.color;cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6);cctx.restore();});particles=particles.filter(p=>p.life>0&&p.y<confettiCanvas.height+30);if(particles.length)requestAnimationFrame(tickConf);else{confettiRun=false;cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);}}
+
+function showToast(h,p,l){const host=document.getElementById("toast-host"),el=document.createElement("div");el.className="toast";const isEn=state.lang==="en";el.innerHTML=(h>0?'<div class="toast-amt">✨ +'+fmt(h)+' '+(isEn?"Hasanat":"حسنة")+' 🪙</div>':"")+(l?'<div class="toast-sub">('+l+(isEn?" letters × 10":" حرفاً × 10 حسنات")+')</div>':"")+'<div class="toast-praise">'+esc(p)+'</div>';host.appendChild(el);setTimeout(()=>el.remove(),2200);}
+let badgeQueue=[];
+function openBadgeModal(b){const isEn=state.lang==="en",isG=state.gender==="girl";document.getElementById("modal-icon").textContent=b.icon;document.getElementById("modal-pill").textContent=isEn?(isG?"🎉 New Badge, Princess!":"🎉 New Badge, Champion!"):(isG?"🎉 وسام جديد يا بطلة!":"🎉 وسام جديد يا بطل!");document.getElementById("modal-title").textContent=b[state.lang][state.gender];document.getElementById("modal-bonus").textContent=(isEn?"Bonus: +":"مكافأة إضافية: +")+fmt(b.bonus)+(isEn?" Hasanat ✨":" حسنة ✨");document.getElementById("modal-btn").textContent=isEn?"Alhamdulillah, Continue!":"الحمد لله، أكمل المغامرة!";document.getElementById("modal-host").classList.add("show");playFanfare();}
+function closeBadgeModal(){document.getElementById("modal-host").classList.remove("show");if(badgeQueue.length)setTimeout(()=>openBadgeModal(badgeQueue.shift()),280);}
+function checkBadges(){const has=k=>state.unlockedBadges.includes(k),sps=Object.entries(state.surahProgress),c=[];if(state.totalHasanat>0)c.push("first_step");if(state.totalHasanat>=1000)c.push("hasanat_1000");if(state.totalHasanat>=5000)c.push("hasanat_5000");if(state.totalHasanat>=25000)c.push("hasanat_25000");if(state.totalAyahsRecited>=10)c.push("voice_hero");const n=state.surahProgress[78];if(n&&(n.listenCount>0||n.reciteCount>0||n.quizBest>0||n.orderBest>0))c.push("naba_hero");if(sps.filter(([,p])=>p.completed||p.stars>=2).length>=3)c.push("three_surahs");if(sps.some(([,p])=>p.quizBest>=80))c.push("quiz_master");if(sps.some(([,p])=>p.orderBest>=80))c.push("order_master");if(state.currentStreak>=3)c.push("streak_3");const newly=[];c.forEach(k=>{if(has(k))return;const d=BADGES.find(b=>b.key===k);if(!d)return;state.unlockedBadges.push(k);state.totalHasanat+=d.bonus;state.dailyHasanat+=d.bonus;state.events.unshift({type:"badge",note:(state.lang==="en"?"Badge: ":"وسام: ")+d[state.lang][state.gender],hasanat:d.bonus,letters:0,acc:null});newly.push(d);});state.events=state.events.slice(0,25);if(newly.length){badgeQueue.push(...newly);setTimeout(()=>{if(!document.getElementById("modal-host").classList.contains("show")&&badgeQueue.length)openBadgeModal(badgeQueue.shift());},900);}}
+function advanceChallenge(k){const c=state.challenges.find(x=>x.key===k);if(!c||c.completed)return;c.progress=Math.min(c.target,c.progress+1);if(c.progress>=c.target)c.completed=true;}
+
+function recordHasanat(sn,an,type,acc,big){
+  const s=getSurah(sn),a=an?s.ayahs.find(x=>x.num===an):null,sp=getSP(sn),isEn=state.lang==="en";
+  let letters=0,earned=0,note="";
+  if(type==="listen"){letters=a.letters;earned=a.hasanat;note=(isEn?"Listen ":"ترديد الآية ")+a.num+" — "+(isEn?s.englishName:s.plainName);sp.listenCount++;if(!sp.recited.includes(a.num)){sp.recited.push(a.num);state.totalAyahsRecited++;}advanceChallenge("listen_5");}
+  else if(type==="recite"){letters=a.letters;earned=a.hasanat+(acc>=85?20:0);note=(isEn?"Recite ":"تسميع الآية ")+a.num+" — "+(isEn?s.englishName:s.plainName);sp.reciteCount++;state.totalAyahsRecited++;if(!sp.recited.includes(a.num))sp.recited.push(a.num);if(!sp.mastered.includes(a.num)&&(acc===undefined||acc>=70)){sp.mastered.push(a.num);state.totalAyahsMastered++;}advanceChallenge("recite_3");}
+  else if(type==="memory"){letters=a.letters;earned=a.hasanat*2;note=(isEn?"Memory 2x Ayah ":"حفظ غيباً 2× الآية ")+a.num+" — "+(isEn?s.englishName:s.plainName);if(!sp.recited.includes(a.num)){sp.recited.push(a.num);state.totalAyahsRecited++;}if(!sp.mastered.includes(a.num)){sp.mastered.push(a.num);state.totalAyahsMastered++;}advanceChallenge("recite_3");}
+  else if(type==="quiz"){const sc=acc||80;letters=Math.max(10,Math.round(sc/2));earned=150+Math.round(sc*3);note=(isEn?"Quiz ":"أكمل الآية ")+(isEn?s.englishName:s.plainName)+" ("+sc+"%)";sp.quizBest=Math.max(sp.quizBest,sc);advanceChallenge("play_quiz");}
+  else if(type==="order"){const sc=acc||80;letters=Math.max(10,Math.round(sc/2));earned=180+Math.round(sc*3.5);note=(isEn?"Order ":"رتّب الآيات ")+(isEn?s.englishName:s.plainName)+" ("+sc+"%)";sp.orderBest=Math.max(sp.orderBest,sc);advanceChallenge("play_order");}
+  const mR=sp.mastered.length/s.numberOfAyahs,rR=sp.recited.length/s.numberOfAyahs,gS=sp.quizBest>=75||sp.orderBest>=75;
+  sp.stars=(sp.listenCount>0||sp.reciteCount>0||rR>0||sp.quizBest>0||sp.orderBest>0)?1:0;
+  if(rR>=0.5||mR>=0.4||gS)sp.stars=2; if(mR>=0.85||(rR>=0.9&&gS))sp.stars=3;
+  sp.completed=sp.stars===3||mR>=0.9; sp.earned+=earned;
+  state.totalHasanat+=earned; state.totalLetters+=letters; state.dailyHasanat+=earned;
+  state.events.unshift({type,note,hasanat:earned,letters,acc:acc??null}); state.events=state.events.slice(0,25);
+  const p=praiseMsg(); checkBadges(); saveState(); updateHeader(true); showToast(earned,p,a?letters:0);
+  if(big||sp.completed){playFanfare();fireConfetti(true);}else{playChime();fireConfetti(false);} return{earned,praise:p};
+}
+function claimChest(){if(state.chestClaimedDate===todayStr())return;playClick();state.chestClaimedDate=todayStr();state.totalHasanat+=500;state.dailyHasanat+=500;const isEn=state.lang==="en",isG=state.gender==="girl";state.events.unshift({type:"chest",note:(isEn?"Daily Treasure Chest":"صندوق الكنز اليومي")+" 🎁",hasanat:500,letters:0,acc:null});state.events=state.events.slice(0,25);checkBadges();saveState();updateHeader(true);showToast(500,isEn?"Congrats, "+state.name+"! Chest opened 🎉":(isG?"مبروك يا "+state.name+"! فتحتِ كنز اليوم 🎉":"مبروك يا "+state.name+"! فتحت كنز اليوم 🎉"),0);playFanfare();fireConfetti(true);render();}
+function claimChallenge(k){const c=state.challenges.find(x=>x.key===k);if(!c||!c.completed||c.claimed)return;playClick();c.claimed=true;state.totalHasanat+=c.reward;state.dailyHasanat+=c.reward;const isEn=state.lang==="en",isG=state.gender==="girl";state.events.unshift({type:"badge",note:isEn?"Daily Mission Reward 🏆":"مكافأة تحدي اليوم 🏆",hasanat:c.reward,letters:0,acc:null});state.events=state.events.slice(0,25);checkBadges();saveState();updateHeader(true);showToast(c.reward,isEn?"Great job, "+state.name+"! 🏆":(isG?"أحسنتِ يا "+state.name+"! 🏆":"أحسنت يا "+state.name+"! 🏆"),0);playFanfare();fireConfetti(true);render();}
+
+// Header & Language
+function isUnlocked(){return Boolean(state.accessUnlocked && state.onboardingDone);}
+function handleBrandClick(){if(isUnlocked())navigate("home");else navigate("welcome");}
+function toggleLang(){playClick();state.lang=state.lang==="ar"?"en":"ar";if(!state.onboardingDone){const d=entryDraft.name.trim();if(!d||d==="بطل القرآن"||d==="بطلة القرآن"||d==="Quran Champion"||d==="Quran Princess")entryDraft.name="";}applyDocLang();saveState();updateHeader(false);render();}
+function updateHeader(bump){
+  applyDocLang();
+  const isEn=state.lang==="en", unlocked=isUnlocked();
+  const av=document.getElementById("hdr-avatar"), opt=AVATARS.find(a=>a.id===state.avatarIcon)||AVATARS[0];
+  av.style.background=opt.bg; av.innerHTML=renderAvatarInner(state.avatarIcon,44);
+  const r=getRankInfo(state.totalHasanat,state.gender,state.lang);
+  document.getElementById("hdr-brand-title").textContent=isEn?"Juz' Amma Adventure":"مغامرة جزء النبأ";
+  document.getElementById("hdr-sub").textContent=state.name+" • "+r.curIcon+" "+r.curTitle;
+  document.getElementById("hdr-lang-btn").innerHTML='🌐 <span>'+(isEn?"AR":"EN")+'</span>';
+  document.getElementById("hdr-nav").classList.toggle("hidden",!unlocked);
+  document.getElementById("hdr-streak-pill").classList.toggle("hidden",!unlocked);
+  document.getElementById("hdr-hasanat-pill").classList.toggle("hidden",!unlocked);
+  document.getElementById("nav-home-lbl").textContent=isEn?"Surahs":"السور";
+  document.getElementById("nav-surah-lbl").textContent=isEn?"Recite":"غرفة التلاوة";
+  document.getElementById("nav-rewards-lbl").textContent=isEn?"Rewards":"الأوسمة";
+  document.getElementById("nav-welcome-lbl").textContent=isEn?"Profile":"الدخول";
+  document.getElementById("hdr-pts-lbl").textContent=isEn?"pts":"حسنة";
+  document.getElementById("hdr-streak").textContent=state.currentStreak;
+  document.getElementById("hdr-hasanat").textContent=fmt(state.totalHasanat);
+  document.getElementById("hdr-daily-bar").style.width=Math.min(100,Math.round((state.dailyHasanat/Math.max(1,state.dailyGoal))*100))+"%";
+  document.getElementById("hdr-chest-dot").classList.toggle("hidden",state.chestClaimedDate===todayStr());
+  document.getElementById("nav-home").classList.toggle("active",view.page==="home");
+  document.getElementById("nav-surah").classList.toggle("active",view.page==="surah");
+  document.getElementById("nav-rewards").classList.toggle("active",view.page==="rewards");
+  document.getElementById("nav-welcome").classList.toggle("active",view.page==="welcome");
+  document.getElementById("foot-hadith").textContent=isEn?'“Whoever recites a letter from the Book of Allah earns a good deed multiplied by ten.”':'«مَن قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها»';
+  document.getElementById("foot-sub").textContent=isEn?"Crafted with care to inspire young learners worldwide in memorizing Juz' Amma 🌟":"صُنعت بمحبة لتشجيع الطلاب والطالبات حول العالم في رحلة حفظ جزء النبأ 🌟";
+  if(bump){const p=document.getElementById("hdr-hasanat-pill");p.classList.remove("animate-coin");void p.offsetWidth;p.classList.add("animate-coin");}
+}
+
+// Audio & Mic
+const sheikhAudio=document.getElementById("sheikh-audio"),hintAudio=document.getElementById("hint-audio");
+let audioState={playing:false,bismillah:false,autoAdvance:true,repeatTarget:1,currentRepeat:1,pauseForRepeat:false,countdown:0,timer:null,error:false};
+function stopSheikh(){sheikhAudio.pause();audioState.playing=false;audioState.bismillah=false;if(audioState.timer){clearTimeout(audioState.timer);audioState.timer=null;}audioState.countdown=0;}
+function playSheikhUrl(u,b){audioState.error=false;audioState.bismillah=Boolean(b);if(sheikhAudio.src!==u)sheikhAudio.src=u;sheikhAudio.playbackRate=Number(state.speed)||1;sheikhAudio.play().then(()=>{audioState.playing=true;if(view.page==="surah"&&view.mode==="listen")renderStudioBody();}).catch(()=>{audioState.playing=false;if(view.page==="surah"&&view.mode==="listen")renderStudioBody();});}
+function playAyah(i,reset){const s=getSurah(view.surahNum);if(!s||!s.ayahs[i])return;if(reset)audioState.currentRepeat=1;if(audioState.timer){clearTimeout(audioState.timer);audioState.timer=null;}audioState.countdown=0;view.ayahIdx=i;playSheikhUrl(getAyahUrl(state.reciter,s.number,s.ayahs[i].num),false);renderStudioBody();}
+function playHint(sn,an){playClick();hintAudio.src=getAyahUrl(state.reciter,sn,an);hintAudio.playbackRate=Number(state.speed)||1;hintAudio.play().catch(()=>{});}
+function startCountdown(){audioState.countdown=4;renderStudioBody();const tick=()=>{audioState.countdown--;if(audioState.countdown<=0){audioState.countdown=0;const s=getSurah(view.surahNum);if(audioState.currentRepeat<audioState.repeatTarget){audioState.currentRepeat++;playAyah(view.ayahIdx,false);}else if(audioState.autoAdvance&&s&&view.ayahIdx+1<s.ayahs.length)playAyah(view.ayahIdx+1,true);else renderStudioBody();}else{renderStudioBody();audioState.timer=setTimeout(tick,1000);}};audioState.timer=setTimeout(tick,1000);}
+sheikhAudio.addEventListener("ended",()=>{if(view.page!=="surah")return;const s=getSurah(view.surahNum);if(audioState.bismillah){audioState.bismillah=false;playAyah(view.ayahIdx,true);return;}if(audioState.pauseForRepeat){audioState.playing=false;startCountdown();return;}if(audioState.currentRepeat<audioState.repeatTarget){audioState.currentRepeat++;playAyah(view.ayahIdx,false);}else if(audioState.autoAdvance&&s&&view.ayahIdx+1<s.ayahs.length)playAyah(view.ayahIdx+1,true);else{audioState.playing=false;renderStudioBody();}});
+sheikhAudio.addEventListener("error",()=>{audioState.error=true;audioState.playing=false;if(view.page==="surah"&&view.mode==="listen")renderStudioBody();});
+
+let micState={recording:false,transcript:"",match:null,studentUrl:null,feedback:"",error:"",sessionEarned:0,awarded:new Set(),recognition:null,recorder:null,stream:null,chunks:[]};
+function stopMic(){if(micState.recognition){try{micState.recognition.stop();}catch{}micState.recognition=null;}if(micState.recorder&&micState.recorder.state!=="inactive"){try{micState.recorder.stop();}catch{}}if(micState.stream){micState.stream.getTracks().forEach(t=>t.stop());micState.stream=null;}micState.recording=false;}
+function resetMicForAyah(){stopMic();micState.transcript="";micState.match=null;micState.feedback="";micState.error="";if(micState.studentUrl){URL.revokeObjectURL(micState.studentUrl);micState.studentUrl=null;}}
+async function startMic(){playClick();resetMicForAyah();micState.chunks=[];if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});micState.stream=st;if(typeof MediaRecorder!=="undefined"){const rec=new MediaRecorder(st);micState.recorder=rec;rec.ondataavailable=e=>{if(e.data&&e.data.size>0)micState.chunks.push(e.data);};rec.onstop=()=>{if(micState.chunks.length){micState.studentUrl=URL.createObjectURL(new Blob(micState.chunks,{type:"audio/webm"}));if(view.page==="surah"&&view.mode==="recite")renderStudioBody();}};rec.start();}}catch{micState.error=state.lang==="en"?"Mic unavailable — enable mic or click the golden button below to record your Hasanat!":"الميكروفون غير مسموح به حالياً — فعّله أو اضغط الزر الذهبي بالأسفل لحساب حسناتك فوراً!";renderStudioBody();return;}}const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;micState.recording=true;if(!Rec){micState.feedback=state.lang==="en"?"Recording your voice! Click Stop when finished.":"جاري تسجيل صوتك الجميل! اضغط إيقاف عند الانتهاء.";renderStudioBody();return;}let f="";const r=new Rec();r.lang="ar-SA";r.continuous=true;r.interimResults=true;r.onresult=ev=>{let it="";for(let i=ev.resultIndex;i<ev.results.length;i++){const p=ev.results[i][0].transcript;if(ev.results[i].isFinal)f+=" "+p;else it+=" "+p;}micState.transcript=(f+" "+it).trim();const b=document.getElementById("mic-live-transcript");if(b)b.textContent="«"+micState.transcript+"»";};r.onerror=()=>{micState.error=state.lang==="en"?"Could not catch audio clearly — try again or tap the golden button.":"لم نسمع صوتاً واضحاً بعد — حاول مرة أخرى أو اضغط الزر الذهبي.";if(view.page==="surah"&&view.mode==="recite")renderStudioBody();};r.onend=()=>{micState.recording=false;if(f.trim())evalRecitation(f.trim());else if(view.page==="surah"&&view.mode==="recite")renderStudioBody();};micState.recognition=r;try{r.start();}catch{}renderStudioBody();}
+function stopAndCheckMic(){const cap=micState.transcript.trim();stopMic();if(cap)evalRecitation(cap);else{micState.feedback=state.lang==="en"?"Stopped! Listen back or tap the golden button to earn Hasanat.":"تم الإيقاف! استمع لصوتك أو اضغط الزر الذهبي لحساب حسناتك.";renderStudioBody();}}
+function evalRecitation(sp){const s=getSurah(view.surahNum),a=s.ayahs[view.ayahIdx],res=compareRecitation(a.text,sp);micState.match=res;if(res.accuracy>=60){if(!micState.awarded.has(a.num)){const out=recordHasanat(s.number,a.num,"recite",res.accuracy,false);micState.sessionEarned+=out.earned;micState.awarded.add(a.num);micState.feedback=out.praise+" ("+res.accuracy+"%)";}else micState.feedback=(state.lang==="en"?"Great repeat! ":"رائع! إعادة جميلة ")+res.accuracy+"% 🌟";}else{playTryAgain();micState.feedback=retryMsg();}renderStudioHeader();renderStudioBody();}
+function manualConfirmRecite(){const s=getSurah(view.surahNum),a=s.ayahs[view.ayahIdx],out=recordHasanat(s.number,a.num,"recite",100,false);micState.sessionEarned+=out.earned;micState.awarded.add(a.num);micState.feedback=out.praise+" (+"+out.earned+") 🪙";renderStudioHeader();renderStudioBody();if(view.ayahIdx+1<s.ayahs.length)setTimeout(()=>{if(view.page==="surah"&&view.mode==="recite"){view.ayahIdx++;resetMicForAyah();renderStudioBody();}},950);}
+
+// Games
+let quizState={questions:[],idx:0,picked:null,correct:0,streak:0,done:false,reward:0};
+function initQuiz(s){const pool=Array.from(new Set(s.ayahs.flatMap(a=>a.text.trim().split(/\s+/)).filter(w=>w.length>=3))),elig=s.ayahs.filter(a=>a.text.trim().split(/\s+/).length>=2),chosen=shuffle(elig).slice(0,Math.min(6,elig.length)),fb=["ٱلْعَظِيمِ","ٱلْكَرِيمِ","ٱلْحَكِيمِ","ٱلرَّحِيمِ"];quizState={questions:chosen.map(a=>{const ws=a.text.trim().split(/\s+/),cs=ws.map((w,i)=>({w,i})).filter(x=>x.w.length>=3),pk=cs.length?cs[Math.floor(Math.random()*cs.length)]:{w:ws[ws.length-1],i:ws.length-1},ds=shuffle(pool.filter(w=>w!==pk.w)).slice(0,3);for(const x of fb){if(ds.length>=3)break;if(x!==pk.w&&!ds.includes(x))ds.push(x);}return{ayahNum:a.num,before:ws.slice(0,pk.i),hidden:pk.w,after:ws.slice(pk.i+1),opts:shuffle([pk.w,...ds])};}),idx:0,picked:null,correct:0,streak:0,done:false,reward:0};}
+let orderState={chunkIdx:0,chunkSize:5,target:[],items:[],checked:false,score:0,reward:null};
+function initOrderChunk(s,cIdx){const sz=Math.min(5,s.ayahs.length);let sl=s.ayahs.slice(cIdx*sz,cIdx*sz+sz);if(sl.length<3&&s.ayahs.length>=3)sl=s.ayahs.slice(s.ayahs.length-sz);let it=shuffle(sl);for(let k=0;k<6&&it.every((x,i)=>x.num===sl[i].num);k++)it=shuffle(sl);orderState={chunkIdx:cIdx,chunkSize:sz,target:sl,items:it,checked:false,score:0,reward:null};}
+let memoryState={level:"medium",revealed:new Set()};
+
+// Entry Draft & Router
+let entryDraft={code:"",showCode:false,codeError:"",gender:"boy",name:"",avatar:"illustrated",reciter:"alafasy",goal:1500};
+let view={page:isUnlocked()?"home":"welcome",surahNum:78,mode:"listen",ayahIdx:0,search:"",filter:"all",sessionListen:0};
+function syncDraft(){entryDraft.gender=state.gender||"boy";entryDraft.name=state.onboardingDone?state.name:"";entryDraft.avatar=state.avatarIcon||"illustrated";entryDraft.reciter=state.reciter||"alafasy";entryDraft.goal=state.dailyGoal||1500;entryDraft.codeError="";}
+function navigate(page){
+  if(page!=="welcome" && !isUnlocked()){page="welcome";}
+  playClick(); stopSheikh(); stopMic(); view.page=page;
+  if(page==="welcome"){syncDraft();window.location.hash="welcome";}
+  else if(page==="home")window.location.hash="";
+  else if(page==="rewards")window.location.hash="rewards";
+  updateHeader(false); render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+function completeEntry(){
+  if(!state.accessUnlocked){
+    const c=(entryDraft.code||"").trim();
+    if(!c){playTryAgain();entryDraft.codeError="يرجى إدخال كود التفعيل للمتابعة. / Please enter the Access Code to continue.";renderWelcome(document.getElementById("app"));return;}
+    if(c!==REQUIRED_ACCESS_CODE){playTryAgain();entryDraft.codeError="كود التفعيل غير صحيح! تأكد من الكود وحاول مرة أخرى. / Invalid Access Code! Please check and try again.";renderWelcome(document.getElementById("app"));return;}
+    state.accessUnlocked=true;
+  }
+  state.gender=entryDraft.gender;
+  state.name=(entryDraft.name||"").trim() || defaultNameFor(entryDraft.gender, state.lang);
+  state.avatarIcon=entryDraft.avatar; state.reciter=entryDraft.reciter; state.dailyGoal=entryDraft.goal; state.onboardingDone=true;
+  saveState(); playFanfare(); view.page="home"; window.location.hash=""; updateHeader(false); render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+function lockPortal(){playClick();state.accessUnlocked=false;entryDraft.code="";entryDraft.codeError="";saveState();updateHeader(false);render();}
+function openSurah(num,mode){if(!isUnlocked()){navigate("welcome");return;}playClick();stopSheikh();stopMic();const s=getSurah(num)||SURAHS[0];view.page="surah";view.surahNum=s.number;view.mode=mode||"listen";view.ayahIdx=0;view.sessionListen=0;micState.sessionEarned=0;micState.awarded=new Set();resetMicForAyah();initQuiz(s);initOrderChunk(s,0);memoryState.revealed=new Set();window.location.hash="surah-"+s.number+(view.mode!=="listen"?"-"+view.mode:"");updateHeader(false);render();window.scrollTo({top:0,behavior:"smooth"});if(view.mode==="listen")setTimeout(()=>{if(view.page==="surah"&&view.mode==="listen")playSheikhUrl(s.number!==9?getBismillahUrl(state.reciter):getAyahUrl(state.reciter,s.number,1),s.number!==9);},320);}
+function switchMode(m){playClick();stopSheikh();stopMic();view.mode=m;window.location.hash="surah-"+view.surahNum+(m!=="listen"?"-"+m:"");renderStudioHeader();renderStudioBody();}
+
+function render(){
+  const app=document.getElementById("app");
+  if(!isUnlocked()||view.page==="welcome"){view.page="welcome";renderWelcome(app);}
+  else if(view.page==="home")renderHome(app);
+  else if(view.page==="surah")renderSurahStudio(app);
+  else if(view.page==="rewards")renderRewards(app);
+}
+
+// WELCOME / BILINGUAL + ACCESS CODE + GENDER SCREEN
+function renderWelcome(app){
+  const isEn=state.lang==="en", isG=entryDraft.gender==="girl", avOpt=AVATARS.find(a=>a.id===entryDraft.avatar)||AVATARS[0];
+  const qnames=QUICK_NAMES[state.lang][entryDraft.gender];
+  app.innerHTML=`<div class="welcome-wrap">
+    <section class="oasis-hero" style="padding:28px;">
+      <div class="oasis-hero-bg">${oasisBgSvg()}</div>
+      <div style="position:relative;z-index:2;display:flex;flex-direction:column;gap:20px;">
+        <div class="flex-between">
+          <span class="badge-glass">✨ ${isEn?"Global Quran Memorization Adventure • 37 Surahs":"واحة القرآن التفاعلية • 37 سورة من جزء النبأ"}</span>
+          <div class="lang-switch-bar">
+            <span style="padding:0 6px;">🌐</span>
+            <button class="lang-pill ${!isEn?"active":""}" onclick="if(state.lang!=='ar')toggleLang();">العربية AR</button>
+            <button class="lang-pill ${isEn?"active":""}" onclick="if(state.lang!=='en')toggleLang();">English EN</button>
+          </div>
+        </div>
+        <div class="oasis-hero-inner oasis-row">
+          <div style="flex:1;">
+            <h1 class="hero-h1">${isEn?(isG?"Welcome, Quran Princess! 🌸":"Welcome, Quran Champion! 🌟"):(isG?"أهلاً بكِ يا بطلة القرآن! 🌸":"أهلاً بك يا بطل القرآن! 🌟")}</h1>
+            <p class="hero-p">${isEn?"Listen to calm recitations, recite aloud to earn 10 Hasanat per letter, play 5 memorization games, and collect badges!":"استمع لتلاوة هادئة، سمّع بصوتك، وشاهد عداد الحسنات يزيد مع كل آية (10 حسنات لكل حرف)، واستمتع بألعاب الحفظ والتثبيت والأوسمة!"}</p>
+          </div>
+          <div class="hero-avatar-lg" style="background:${avOpt.bg};animation:gentleFloat 3.4s ease-in-out infinite;">${renderAvatarInner(entryDraft.avatar,108)}</div>
+        </div>
+      </div>
+    </section>
+
+    ${(state.accessUnlocked&&state.onboardingDone)?`<div class="flex-between"><button class="btn-soft" onclick="navigate('home')">${isEn?"← Back to Surahs Map":"→ العودة إلى خريطة السور"}</button><button class="btn-soft" style="color:#B8472F;border-color:rgba(224,109,83,0.35);background:#FFF3EE;" onclick="lockPortal()">🔒 ${isEn?"Lock Portal":"قفل اللعبة"}</button></div>`:""}
+
+    <section class="card" style="padding:26px;">
+      <div class="access-card mb-4">
+        <div class="flex-between mb-2">
+          <div>
+            <div class="step-title" style="color:#5E3C00;">🔐 ${isEn?"1. Access Code":"1. كود التفعيل (Access Code)"}</div>
+            <div style="font-size:12px;font-weight:600;color:#9A6300;">${state.accessUnlocked?(isEn?"Unlocked & verified ✓":"تم تفعيل الدخول بنجاح ✓"):(isEn?"Enter your activation code to unlock the game":"أدخل كود التفعيل الخاص باللعبة للبدء")}</div>
+          </div>
+          ${state.accessUnlocked?`<span class="chip-emerald" style="background:var(--emerald);color:#fff;">${isEn?"✓ Unlocked":"✓ مفعّل"}</span>`:""}
+        </div>
+        ${!state.accessUnlocked?`<div style="position:relative;max-width:300px;margin-top:10px;">
+          <input class="code-input ${entryDraft.codeError?"err":""}" dir="ltr" type="${entryDraft.showCode?"text":"password"}" inputmode="numeric" maxlength="12" value="${esc(entryDraft.code)}" placeholder="• • • •" oninput="entryDraft.code=this.value;entryDraft.codeError='';const e=document.getElementById('code-err-box');if(e)e.remove();" onkeydown="if(event.key==='Enter')completeEntry();" />
+          <button style="position:absolute;top:50%;transform:translateY(-50%);inset-inline-end:12px;font-size:18px;" onclick="entryDraft.showCode=!entryDraft.showCode;renderWelcome(document.getElementById('app'));">${entryDraft.showCode?"🙈":"👁️"}</button>
+        </div>
+        ${entryDraft.codeError?`<div id="code-err-box" class="notice notice-err mt-3" style="text-align:start;">⚠️ ${esc(entryDraft.codeError)}</div>`:""}`:""}
+      </div>
+
+      <div class="step-block">
+        <div class="step-head"><span class="step-num">2</span><div><div class="step-title">${isEn?"Who is playing today? (Boy / Girl)":"من سيبدأ المغامرة اليوم؟ (ولد / بنت)"}</div><div class="step-sub">${isEn?"All praises, titles & ranks adapt automatically!":"ستتغيّر عبارات التشجيع والألقاب والرتب تلقائياً لتناسبك"}</div></div></div>
+        <div class="gender-grid">
+          <button class="gender-card boy ${!isG?"active":""}" onclick="playClick();entryDraft.gender='boy';if(entryDraft.avatar==='flower')entryDraft.avatar='illustrated';renderWelcome(document.getElementById('app'));">
+            ${!isG?'<span class="check-corner">✓</span>':""}
+            <div class="gender-icon" style="background:linear-gradient(135deg,#188F79,#0F6B5B);">👦</div>
+            <div><div style="font-size:18px;font-weight:800;">${isEn?"Boy":"ولد"}</div><div style="font-size:12px;font-weight:700;color:var(--emerald);">${isEn?"«Great job, Champion!»":"«أحسنت يا بطل القرآن!»"}</div></div>
+          </button>
+          <button class="gender-card girl ${isG?"active":""}" onclick="playClick();entryDraft.gender='girl';if(entryDraft.avatar==='lion')entryDraft.avatar='flower';renderWelcome(document.getElementById('app'));">
+            ${isG?'<span class="check-corner" style="background:var(--pink);">✓</span>':""}
+            <div class="gender-icon" style="background:linear-gradient(135deg,#EC6F9F,#C04B7A);">👧</div>
+            <div><div style="font-size:18px;font-weight:800;">${isEn?"Girl":"بنت"}</div><div style="font-size:12px;font-weight:700;color:var(--pink);">${isEn?"«Great job, Princess!»":"«أحسنتِ يا بطلة القرآن!»"}</div></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="step-block mt-4">
+        <div class="step-head"><span class="step-num">3</span><div><div class="step-title">👤 ${isEn?"Enter your name (optional)":(isG?"اكتبي اسمكِ الجميل (اختياري)":"اكتب اسمك (اختياري)")}</div></div></div>
+        <input class="name-input" type="text" maxlength="35" value="${esc(entryDraft.name)}" placeholder="${isEn?(isG?"e.g. Maryam, Sara...":"e.g. Yusuf, Omar..."):(isG?"مثال: مريم، سارة...":"مثال: يوسف، عمر...")}" oninput="entryDraft.name=this.value;" />
+        <div class="flex-wrap mt-2">${qnames.map(q=>`<button class="quick-chip ${entryDraft.name.trim()===q?"active":""}" onclick="playClick();entryDraft.name='${q}';renderWelcome(document.getElementById('app'));">${entryDraft.name.trim()===q?"✓ ":""}${q}</button>`).join("")}</div>
+      </div>
+
+      <div class="step-block mt-4">
+        <div class="step-head"><span class="step-num">4</span><div class="step-title">🌟 ${isEn?"Choose Avatar":"اختَر شعارك المفضل"}</div></div>
+        <div class="avatar-grid">${AVATARS.map(a=>{const on=entryDraft.avatar===a.id;return`<button class="avatar-card ${on?"active":""}" onclick="playClick();entryDraft.avatar='${a.id}';renderWelcome(document.getElementById('app'));">${on?'<span class="check-corner">✓</span>':""}<div class="avatar-thumb" style="background:${a.bg};">${renderAvatarInner(a.id,56)}</div><span style="font-size:12px;font-weight:800;">${isEn?a.en:a.ar}</span></button>`;}).join("")}</div>
+      </div>
+
+      <div class="step-block mt-4">
+        <div class="step-head"><span class="step-num">5</span><div class="step-title">🎧 ${isEn?"Preferred Calm Reciter":"اختر صوت الشيخ الهادئ"}</div></div>
+        <div class="reciter-entry-grid">${RECITERS.map(r=>{const on=entryDraft.reciter===r.id;return`<button class="reciter-entry-card ${on?"active":""}" onclick="playClick();entryDraft.reciter='${r.id}';renderWelcome(document.getElementById('app'));"><div><div style="font-size:14px;font-weight:800;">${r.shortName}</div><span style="display:inline-block;margin-top:6px;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;background:${on?"var(--emerald)":"var(--gold-halo)"};color:${on?"#fff":"#9A6300"};">${isEn?r.tagEn:r.tagAr}</span></div><span class="radio-dot">${on?"✓":""}</span></button>`;}).join("")}</div>
+      </div>
+
+      <div class="step-block mt-4">
+        <div class="step-head"><span class="step-num">6</span><div class="step-title">🎯 ${isEn?"Daily Hasanat Goal":"الهدف اليومي من الحسنات"}</div></div>
+        <div class="goal-grid">${DAILY_GOALS.map(g=>{const on=entryDraft.goal===g.v;return`<button class="goal-card ${on?"active":""}" onclick="playClick();entryDraft.goal=${g.v};renderWelcome(document.getElementById('app'));">${on?'<span class="check-corner" style="background:var(--gold);">✓</span>':""}<span style="font-size:30px;">${g.icon}</span><div style="font-size:17px;font-weight:800;color:#7D4F00;">🪙 ${fmt(g.v)} ${isEn?"Hasanat":"حسنة"}</div><div style="font-size:13px;font-weight:800;">${isEn?g.en:g.ar}</div><div class="text-muted" style="font-size:11px;">${isEn?g.subEn:g.subAr}</div></button>`;}).join("")}</div>
+      </div>
+
+      <div class="step-block mt-4 text-center">
+        <button class="btn-emerald" style="padding:16px 36px;font-size:17px;min-width:290px;" onclick="completeEntry()">🚀 ${isEn?"Start Adventure!":(isG?"دخول إلى المغامرة يا بطلة!":"دخول إلى المغامرة يا بطل!")}</button>
+      </div>
+    </section>
+  </div>`;
+}
+
+// HOME MAP (NO WhatsApp/Copy Buttons!)
+function renderHome(app){
+  const isEn=state.lang==="en", isG=state.gender==="girl", rank=getRankInfo(state.totalHasanat,state.gender,state.lang);
+  const done=Object.values(state.surahProgress).filter(p=>p.completed).length, stars=Object.values(state.surahProgress).reduce((s,p)=>s+(p.stars||0),0);
+  const sug=SURAHS.find(s=>!state.surahProgress[s.number]||!state.surahProgress[s.number].completed)||SURAHS[0];
+  const chest=state.chestClaimedDate!==todayStr(), avOpt=AVATARS.find(a=>a.id===state.avatarIcon)||AVATARS[0];
+  const cL=SURAHS.filter(s=>s.numberOfAyahs>25).length,cM=SURAHS.filter(s=>s.numberOfAyahs>11&&s.numberOfAyahs<=25).length,cS=SURAHS.filter(s=>s.numberOfAyahs<=11).length,cD=SURAHS.filter(s=>{const p=state.surahProgress[s.number];return p&&(p.completed||p.stars>=2);}).length;
+  app.innerHTML=`<div class="stack">
+    <section class="oasis-hero">
+      <div class="oasis-hero-bg">${oasisBgSvg()}</div>
+      <div class="oasis-hero-inner oasis-row">
+        <div class="hero-left">
+          <div class="hero-avatar-wrap"><div class="hero-avatar-lg" style="background:${avOpt.bg};">${renderAvatarInner(state.avatarIcon,108)}</div><span class="rank-chip">${rank.curIcon} ${rank.curTitle}</span></div>
+          <div>
+            <span class="badge-glass">✨ ${isEn?"37 Blessed Surahs • Juz' Amma":"رحلة الحفظ والتدبر • 37 سورة مباركة"}</span>
+            <h1 class="hero-h1">${isEn?"Welcome, "+esc(state.name)+"! 🌟":"أهلاً يا "+esc(state.name)+"! 🌟"}</h1>
+            <p class="hero-p">${isEn?"Pick a Surah, listen calmly, recite aloud, and earn 10 Hasanat for every letter!":(isG?"اختاري أي سورة، استمعي لصوت الشيخ الهادئ، ثم سمّعيها بصوتكِ وشاهدي حسناتكِ تزيد مع كل آية!":"اختر أي سورة، استمع لصوت الشيخ الهادئ، ثم سمّعها بصوتك وشاهد حسناتك تزيد مع كل آية!")}</p>
+            <div class="hero-progress"><div class="hero-progress-row"><span>${isEn?"Rank:":"الرتبة:"} ${rank.curTitle}</span><span>${rank.nextTitle?(isEn?"Next: ":"التالي: ")+rank.nextTitle+" ("+rank.pct+"%)":"🏆"}</span></div><div class="bar-dark"><div class="bar-gold-fill" style="width:${Math.max(4,rank.pct)}%;"></div></div></div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-gold" onclick="openSurah(${sug.number},'listen')">▶ ${isEn?"Start "+sug.englishName:(isG?"ابدئي سورة ":"ابدأ سورة ")+sug.plainName}</button>
+          <button class="btn-glass" onclick="openSurah(112,'listen')">🎧 ${isEn?"Short Al-Ikhlas":"سورة الإخلاص القصيرة"}</button>
+          ${chest?`<button class="btn-chest-alert" onclick="claimChest()">🎁 ${isEn?"Daily Chest (+500)":(isG?"افتحي كنز اليوم (+500)":"افتح كنز اليوم (+500)")}</button>`:""}
+          <button style="color:var(--gold-halo);font-size:11px;font-weight:700;text-decoration:underline;margin-top:4px;" onclick="navigate('welcome')">${isEn?"Switch Student / Settings":"تغيير الاسم أو النوع أو الشيخ"}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="card-gold kpi-card"><div class="kpi-icon" style="background:linear-gradient(135deg,#F8C44F,#D99B26);color:#fff;">🪙</div><div><div class="kpi-lbl">${isEn?"Total Hasanat":"مجموع الحسنات"}</div><div class="kpi-val" style="color:#5E3C00;">${fmt(state.totalHasanat)}</div></div></div>
+      <div class="card kpi-card"><div class="kpi-icon" style="background:#E7F6F1;color:#0F6B5B;">📖</div><div><div class="kpi-lbl">${isEn?"Verses Recited":"آيات مسمّعة"}</div><div class="kpi-val">${state.totalAyahsRecited}</div></div></div>
+      <div class="card kpi-card"><div class="kpi-icon" style="background:#E8F4FA;color:#2B85B0;">✅</div><div><div class="kpi-lbl">${isEn?"Completed":"سور مكتملة"}</div><div class="kpi-val">${done} / 37</div></div></div>
+      <div class="card kpi-card"><div class="kpi-icon" style="background:#FFF3EE;color:#E06D53;">⭐</div><div><div class="kpi-lbl">${isEn?"Stars":"النجوم"}</div><div class="kpi-val">${stars}</div></div></div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" value="${esc(view.search)}" placeholder="${isEn?"Search Surah (e.g. An-Naba, 78)...":"ابحث عن سورة (مثل: النبأ، الإخلاص)..."}" oninput="view.search=this.value;renderSurahGrid();" /></div>
+      <div class="filter-row">${[["all",isEn?"All":"الكل",37],["long",isEn?"Long":"المطوّلة",cL],["medium",isEn?"Medium":"المتوسطة",cM],["short",isEn?"Short":"القصيرة",cS],["completed",isEn?"Mastered ⭐":"المتقنة ⭐",cD]].map(([k,l,c])=>`<button class="pill-tab ${view.filter===k?"active":""}" onclick="playClick();view.filter='${k}';renderHome(document.getElementById('app'));">${view.filter===k?"✓ ":""}${l} <span class="pill-cnt">${c}</span></button>`).join("")}</div>
+    </section>
+    <section id="surah-grid-wrap"></section>
+  </div>`;
+  renderSurahGrid();
+}
+function renderSurahGrid(){
+  const wrap=document.getElementById("surah-grid-wrap");if(!wrap)return;const isEn=state.lang==="en",q=normalizeArabic(view.search),ql=view.search.trim().toLowerCase();
+  const list=SURAHS.filter(s=>{if(view.search.trim()&&!s.searchName.includes(q)&&!s.englishName.toLowerCase().includes(ql)&&!String(s.number).includes(ql))return false;if(view.filter==="short")return s.numberOfAyahs<=11;if(view.filter==="medium")return s.numberOfAyahs>11&&s.numberOfAyahs<=25;if(view.filter==="long")return s.numberOfAyahs>25;if(view.filter==="completed"){const p=state.surahProgress[s.number];return Boolean(p&&(p.completed||p.stars>=2));}return true;});
+  wrap.innerHTML=`<div class="surah-grid">${list.map(s=>{const p=state.surahProgress[s.number],st=p?p.stars:0,rec=p?p.recited.length:0,pct=Math.min(100,Math.round((rec/s.numberOfAyahs)*100)),naba=s.number===78;return`<div class="${naba?"card-gold surah-card naba":(p&&p.completed?"card surah-card done":"card surah-card")}" onclick="openSurah(${s.number},'listen')">${naba?`<span class="naba-ribbon">⭐ ${isEn?"Main Surah":"سورة الجزء"}</span>`:""}<div><div class="surah-head"><div class="surah-title-wrap"><div class="${p&&p.completed?"surah-num done":(naba?"surah-num gold":"surah-num")}">${s.number}</div><div><div class="surah-name">${isEn?s.englishName:"سورة "+s.plainName}</div><div class="surah-meta">${isEn?s.revelationEn:s.revelationType} • ${s.numberOfAyahs} ${isEn?"ayahs":"آية"}</div></div></div><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?"star-on":"star-off"}">★</span>`).join("")}</div></div><div class="surah-badges"><span class="chip-gold">🪙 ${fmt(s.totalHasanat)} ${isEn?"pts":"حسنة"}</span>${p&&p.earned>0?`<span class="chip-emerald">+${fmt(p.earned)}</span>`:`<span class="text-muted" style="font-weight:700;padding:4px 0;">${s.totalLetters} ${isEn?"letters":"حرفاً"}</span>`}</div></div><div class="surah-foot"><div class="surah-foot-row"><span class="text-muted">${rec} / ${s.numberOfAyahs}</span><span style="color:var(--emerald);">${isEn?"Start →":"ابدأ ←"}</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div></div></div>`;}).join("")}</div>`;
+}
+
+// SURAH STUDIO (NO Share Buttons!)
+function renderSurahStudio(app){app.innerHTML='<div class="stack"><div id="studio-header"></div><div id="studio-body"></div></div>';renderStudioHeader();renderStudioBody();}
+function renderStudioHeader(){
+  const w=document.getElementById("studio-header");if(!w)return;const s=getSurah(view.surahNum),p=state.surahProgress[s.number],isEn=state.lang==="en",isG=state.gender==="girl";
+  const st=p?p.stars:0,earn=p?p.earned:0,mast=p?p.mastered.length:0,mp=Math.round((mast/s.numberOfAyahs)*100);
+  const prev=s.number>78?getSurah(s.number-1):null,next=s.number<114?getSurah(s.number+1):null;
+  w.innerHTML=`<div class="stack" style="gap:14px;">
+    <div class="studio-top">
+      <button class="btn-soft" onclick="navigate('home')">${isEn?"← Back to Surahs Map":"→ العودة لخريطة السور"}</button>
+      <div class="flex-wrap">
+        ${prev?`<button class="btn-soft" onclick="openSurah(${prev.number},'listen')">${isEn?prev.englishName:prev.plainName}</button>`:""}
+        ${next?`<button class="btn-soft" onclick="openSurah(${next.number},'listen')">${isEn?next.englishName:next.plainName}</button>`:""}
+      </div>
+    </div>
+    <section class="studio-banner">
+      <div class="studio-banner-main">
+        <div class="flex-wrap" style="gap:16px;">
+          <div class="studio-num">${s.number}</div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--gold-halo);">${isEn?s.revelationEn:s.revelationType} • ${s.numberOfAyahs} ${isEn?"ayahs":"آية"} • ${s.totalLetters} ${isEn?"letters":"حرفاً"}</div>
+            <h1 class="studio-title">${isEn?s.englishName:"سُورَةُ "+s.shortName}</h1>
+            <div class="stars" style="font-size:18px;">${[1,2,3].map(i=>`<span class="${i<=st?"star-on":"star-off"}" style="${i>st?"color:rgba(255,255,255,0.3);":""}">★</span>`).join("")} <span style="font-size:12px;font-weight:700;color:#E7F6F1;margin-inline-start:8px;">${esc(state.name)}: ${mp}%</span></div>
+          </div>
+        </div>
+        <div class="studio-hasanat-box"><div style="font-size:12px;font-weight:700;color:var(--gold-halo);">🪙 ${isEn?"Hasanat in this Surah":"حسناتك في هذه السورة"}</div><div style="font-size:30px;font-weight:800;color:#FFE082;line-height:1.3;">+${fmt(earn)} <span style="font-size:12px;color:#fff;">${isEn?"pts":"حسنة"}</span></div></div>
+      </div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.18);">
+        <div style="font-size:13px;font-weight:800;color:var(--gold-halo);">🎧 ${isEn?"Choose a calm reciter:":(isG?"اختاري صوت الشيخ الذي تحبينه:":"اختر صوت الشيخ الذي تحبه:")}</div>
+        <div class="reciter-grid">${RECITERS.map(r=>{const on=state.reciter===r.id;return`<button class="reciter-card ${on?"active":""}" onclick="selectReciter('${r.id}')"><div style="display:flex;justify-content:space-between;width:100%;"><span style="font-size:12px;font-weight:800;">${r.shortName}</span><span class="reciter-check">${on?"✓":""}</span></div><span style="align-self:flex-start;font-size:10px;font-weight:700;padding:1px 7px;border-radius:7px;background:${on?"rgba(61,40,0,0.12)":"rgba(255,255,255,0.16)"};color:${on?"#3D2800":"var(--gold-halo)"};">${isEn?r.tagEn:r.tagAr}</span></button>`;}).join("")}</div>
+      </div>
+    </section>
+    <div class="mode-grid">${[
+      ["listen","🎧",isEn?"Listen & Repeat":"استماع وترديد",isEn?"Reciter + loop":"صوت الشيخ + تكرار",""],
+      ["recite","🎤",isEn?"Recite Aloud":(isG?"سمّعي بصوتكِ":"سمّع بصوتك"),isEn?"Read with mic":"اقرأ بالميكروفون",isEn?"+Pts":"+حسنات"],
+      ["quiz","🧩",isEn?"Complete Verse":(isG?"أكملي الآية":"أكمل الآية"),isEn?"Missing word":"اختر الكلمة",""],
+      ["order","🔢",isEn?"Order Verses":(isG?"رتّبي الآيات":"رتّب الآيات"),isEn?"Sort arrows":"رتّب بالأسهم",""],
+      ["memory","🧠",isEn?"Memory Mask":"اختبار الذاكرة",isEn?"Hide words":"إخفاء كلمات","2×"]
+    ].map(([k,ic,l,sub,b])=>{const on=view.mode===k;return`<button class="mode-card ${on?"active":""}" onclick="switchMode('${k}')"><div style="display:flex;width:100%;justify-content:space-between;align-items:center;"><span class="mode-icon-box">${ic}</span>${b?`<span class="mode-badge">${b}</span>`:on?`<span class="mode-badge" style="background:rgba(255,255,255,0.22);color:#fff;">✓</span>`:""}</div><span style="font-size:14px;font-weight:800;margin-top:4px;">${l}</span><span style="font-size:11px;font-weight:600;color:${on?"#E7F6F1":"var(--ink-muted)"};">${sub}</span></button>`;}).join("")}</div>
+  </div>`;
+}
+function selectReciter(id){playClick();state.reciter=id;saveState();renderStudioHeader();if(audioState.playing&&view.mode==="listen")playAyah(view.ayahIdx,true);}
+function renderStudioBody(){const w=document.getElementById("studio-body");if(!w)return;const s=getSurah(view.surahNum);if(view.mode==="listen")renderListen(w,s);else if(view.mode==="recite")renderRecite(w,s);else if(view.mode==="quiz")renderQuiz(w,s);else if(view.mode==="order")renderOrder(w,s);else renderMemory(w,s);}
+
+function renderListen(wrap,s){
+  const a=s.ayahs[view.ayahIdx]||s.ayahs[0],sp=state.surahProgress[s.number]||{recited:[],mastered:[]},rec=getReciter(state.reciter),isEn=state.lang==="en",isG=state.gender==="girl";
+  wrap.innerHTML=`<div class="stack"><div class="card ayah-stage">
+    <div class="flex-between mb-3"><div class="flex-wrap"><span style="background:var(--emerald);color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;">🎧 ${rec.shortName}</span><span class="chip-emerald">${isEn?"Ayah":"الآية"} ${a.num} / ${s.numberOfAyahs}</span></div><span class="chip-gold">🪙 +${a.hasanat} ${isEn?"Hasanat":"حسنة"} (${a.letters} ${isEn?"letters":"حرفاً"})</span></div>
+    ${s.number!==9?'<p class="font-quran text-center" style="font-size:24px;color:rgba(15,107,91,0.82);margin-bottom:8px;">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>':""}
+    <div class="ayah-box"><p class="ayah-calligraphy" dir="rtl">${a.text}<span class="ayah-num-circle">${a.num}</span></p>${audioState.playing?`<div class="flex-wrap mt-3"><div class="wave"><span style="animation-delay:0s"></span><span style="animation-delay:.15s"></span><span style="animation-delay:.3s"></span></div><span style="font-size:12px;font-weight:700;color:var(--emerald);">${isEn?"Calm recitation playing...":"صوت هادئ... أنصت وردّد"}</span></div>`:""}${audioState.countdown>0?`<div class="notice notice-warn mt-3">🎙️ ${isEn?"Your turn, "+esc(state.name)+" ("+audioState.countdown+"s)":(isG?"دوركِ الآن يا "+esc(state.name)+" ("+audioState.countdown+" ث)":"دورك الآن يا "+esc(state.name)+" ("+audioState.countdown+" ث)")}</div>`:""}${audioState.error?`<div class="notice notice-err mt-3">${isEn?"Audio failed to load — check internet or switch reciter.":"تعذّر تحميل الصوت، تأكد من الاتصال بالإنترنت."}</div>`:""}</div>
+    <div class="transport-row">
+      <div class="transport-group"><button class="icon-btn" ${view.ayahIdx===0?"disabled":""} onclick="playAyah(Math.max(0,view.ayahIdx-1),true)">‹</button><button class="btn-emerald" style="height:52px;padding:0 28px;" onclick="togglePlayListen()">${audioState.playing?(isEn?"⏸ Pause":"⏸ إيقاف مؤقت"):(isEn?"▶ Listen":"▶ استمع للآية")}</button><button class="icon-btn" ${view.ayahIdx>=s.ayahs.length-1?"disabled":""} onclick="playAyah(Math.min(${s.ayahs.length-1},view.ayahIdx+1),true)">›</button></div>
+      <div class="transport-group"><button class="btn-sky" style="height:52px;" onclick="playFromStart()">🎧 ${isEn?"From start":"من أول السورة"}</button><button class="btn-gold" style="height:52px;" onclick="earnedListenAyah()">✨ ${isEn?"Repeated (+"+a.hasanat+")":"استمعت وردّدت (+"+a.hasanat+")"}</button></div>
+    </div>
+    <div class="ctrl-panels">
+      <div class="ctrl-panel"><div class="ctrl-panel-title"><span>🔁 ${isEn?"Repeat count":"عدد تكرار الآية"}</span></div><div class="ctrl-btn-grid4">${[[1,"1×"],[3,"3×"],[5,"5×"],[7,"7×"]].map(([c,l])=>`<button class="opt-chip ${audioState.repeatTarget===c?"active":""}" onclick="audioState.repeatTarget=${c};audioState.currentRepeat=1;renderStudioBody();">${audioState.repeatTarget===c?"✓ ":""}${l}</button>`).join("")}</div></div>
+      <div class="ctrl-panel"><div class="ctrl-panel-title"><span>🔊 ${isEn?"Playback speed":"سرعة صوت الشيخ"}</span></div><div class="ctrl-btn-grid3">${[["0.75",isEn?"Slow":"هادئ 0.75×"],["1",isEn?"Normal":"طبيعي 1×"],["1.25",isEn?"Review":"مراجعة"]].map(([v,l])=>`<button class="opt-chip ${state.speed===v?"active-sky":""}" onclick="state.speed='${v}';sheikhAudio.playbackRate=Number(state.speed);saveState();renderStudioBody();">${state.speed===v?"✓ ":""}${l}</button>`).join("")}</div></div>
+      <div class="ctrl-panel"><div class="ctrl-panel-title"><span>✨ ${isEn?"Helpers":"خيارات المساعدة"}</span></div><div class="ctrl-btn-grid2"><button class="opt-chip ${audioState.autoAdvance?"active":""}" onclick="audioState.autoAdvance=!audioState.autoAdvance;renderStudioBody();">${audioState.autoAdvance?"✓ ":""}${isEn?"Auto-next":"انتقال تلقائي"}</button><button class="opt-chip ${audioState.pauseForRepeat?"active-gold":""}" onclick="audioState.pauseForRepeat=!audioState.pauseForRepeat;renderStudioBody();">${audioState.pauseForRepeat?"✓ ":""}${isEn?"Repeat pause":"وقفة للترديد"}</button></div></div>
+    </div>
+  </div>
+  <div class="card" style="padding:20px;"><div class="ayah-list">${s.ayahs.map((x,i)=>{const ac=i===view.ayahIdx,m=sp.mastered.includes(x.num);return`<div class="ayah-row ${ac?"active":m?"mastered":""}" onclick="playAyah(${i},true)"><div style="display:flex;gap:12px;flex:1;min-width:220px;"><span class="ayah-row-num">${x.num}</span><span class="font-quran" dir="rtl" style="font-size:23px;line-height:1.95;">${x.text}</span></div><span class="chip-gold">+${x.hasanat}</span></div>`;}).join("")}</div></div></div>`;
+}
+function togglePlayListen(){playClick();if(audioState.countdown>0){stopSheikh();renderStudioBody();return;}if(audioState.playing){stopSheikh();renderStudioBody();}else playAyah(view.ayahIdx,false);}
+function playFromStart(){playClick();const s=getSurah(view.surahNum);audioState.autoAdvance=true;audioState.currentRepeat=1;view.ayahIdx=0;if(s.number!==9)playSheikhUrl(getBismillahUrl(state.reciter),true);else playAyah(0,true);renderStudioBody();}
+function earnedListenAyah(){const s=getSurah(view.surahNum),a=s.ayahs[view.ayahIdx];view.sessionListen+=recordHasanat(s.number,a.num,"listen",100,false).earned;if(view.ayahIdx+1<s.ayahs.length)view.ayahIdx++;renderStudioHeader();renderStudioBody();}
+
+function renderRecite(wrap,s){
+  const a=s.ayahs[view.ayahIdx]||s.ayahs[0],isEn=state.lang==="en",ah=micState.match?micState.match.results.map(r=>`<span class="${r.ok?"word-ok":"word-retry"}">${r.w}</span>`).join(" "):`${a.text}<span class="ayah-num-circle">${a.num}</span>`;
+  wrap.innerHTML=`<div class="stack"><div class="card-gold flex-between" style="padding:16px 20px;"><div><div class="kpi-lbl" style="color:#9A6300;">${isEn?"Session Hasanat":"حسنات الجلسة"}</div><div style="font-size:24px;font-weight:800;color:#5E3C00;">+${fmt(micState.sessionEarned)}</div></div><span class="chip-gold">🪙 +${a.hasanat} ${isEn?"pts":"حسنة"}</span></div>
+  <div class="card ayah-stage text-center"><div class="ayah-box mb-4"><p class="ayah-calligraphy" dir="rtl" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">${ah}</p>${(micState.transcript||micState.recording)?`<div class="mt-3" style="background:#fff;border-radius:14px;padding:10px 14px;width:100%;max-width:520px;"><div id="mic-live-transcript" dir="rtl" style="font-weight:800;color:var(--emerald);">«${esc(micState.transcript||"...")}»</div></div>`:""}${micState.studentUrl?`<audio controls src="${micState.studentUrl}" class="mt-3" style="width:100%;max-width:420px;"></audio>`:""}</div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+    <div class="flex-wrap" style="gap:16px;"><button class="icon-btn" ${view.ayahIdx===0?"disabled":""} onclick="view.ayahIdx=Math.max(0,view.ayahIdx-1);resetMicForAyah();renderStudioBody();">‹</button><button class="mic-btn ${micState.recording?"recording":""}" onclick="${micState.recording?"stopAndCheckMic()":"startMic()"}">${micState.recording?"⏹":"🎤"}</button><button class="icon-btn" ${view.ayahIdx>=s.ayahs.length-1?"disabled":""} onclick="view.ayahIdx=Math.min(${s.ayahs.length-1},view.ayahIdx+1);resetMicForAyah();renderStudioBody();">›</button></div>
+    ${micState.feedback?`<div class="notice ${micState.match&&micState.match.accuracy<60?"notice-warn":"notice-ok"}">${esc(micState.feedback)}</div>`:""}
+    ${micState.error?`<div class="notice notice-err">${esc(micState.error)}</div>`:""}
+    <div class="flex-wrap" style="justify-content:center;"><button class="btn-sky" onclick="playHint(${s.number},${a.num})">🔊 ${isEn?"Hear Sheikh":"اسمع من الشيخ"}</button><button class="btn-gold" onclick="manualConfirmRecite()">✨ ${isEn?"I Recited This (+"+a.hasanat+")":"قرأتُ الآية بتركيز ⭐ (+"+a.hasanat+")"}</button></div>
+  </div></div></div>`;
+}
+
+function renderQuiz(wrap,s){
+  if(!quizState.questions.length)initQuiz(s);const isEn=state.lang==="en",isG=state.gender==="girl";
+  if(quizState.done){const pct=Math.round((quizState.correct/quizState.questions.length)*100);wrap.innerHTML=`<div class="card-gold text-center" style="padding:36px;max-width:560px;margin:0 auto;"><div style="font-size:62px;">${pct>=80?"🏆":"🌟"}</div><h3 style="font-size:26px;font-weight:800;">${isEn?("Great job, "+esc(state.name)+"!"):(isG?"أحسنتِ يا "+esc(state.name)+"!":"أحسنت يا "+esc(state.name)+"!")}</h3><p class="mt-2" style="font-weight:700;">${quizState.correct} / ${quizState.questions.length} (${pct}%)</p><div class="chip-gold mt-3" style="display:inline-flex;font-size:18px;padding:10px 20px;">+${fmt(quizState.reward)} ${isEn?"Hasanat":"حسنة"} ✨</div><div class="mt-4"><button class="btn-emerald" onclick="initQuiz(getSurah(${s.number}));renderStudioBody();">↻ ${isEn?"Play Again":"جولة جديدة"}</button></div></div>`;return;}
+  const q=quizState.questions[quizState.idx],ls=["أ","ب","ج","د"];
+  wrap.innerHTML=`<div class="card" style="padding:26px;max-width:760px;margin:0 auto;"><div class="flex-between mb-3"><span class="btn-sky" style="pointer-events:none;border-radius:99px;">🧩 ${quizState.idx+1} / ${quizState.questions.length}</span><button class="btn-sky" onclick="playHint(${s.number},${q.ayahNum})">🔊 ${isEn?"Audio Hint":"تلميح صوتي"}</button></div><div class="ayah-box"><p class="ayah-calligraphy" dir="rtl" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">${q.before.map(w=>`<span>${w}</span>`).join("")}<span class="quiz-blank ${quizState.picked===null?"":(quizState.picked===q.hidden?"ok":"err")}">${quizState.picked===null?"؟ ؟":q.hidden}</span>${q.after.map(w=>`<span>${w}</span>`).join("")}</p></div><div class="quiz-options">${q.opts.map((opt,oi)=>`<button class="quiz-opt ${quizState.picked===null?"":(opt===q.hidden?"right":(opt===quizState.picked?"wrong":""))}" ${quizState.picked!==null?"disabled":""} onclick="pickQuizOpt(${oi})"><span class="opt-letter">${isEn?["A","B","C","D"][oi]:ls[oi]}</span><span class="opt-word">${opt}</span></button>`).join("")}</div></div>`;
+}
+function pickQuizOpt(oi){if(quizState.picked!==null)return;const s=getSurah(view.surahNum),q=quizState.questions[quizState.idx],opt=q.opts[oi];quizState.picked=opt;if(opt===q.hidden){quizState.correct++;quizState.streak++;playChime();}else{quizState.streak=0;playTryAgain();}renderStudioBody();setTimeout(()=>{if(quizState.idx+1<quizState.questions.length){quizState.idx++;quizState.picked=null;}else{quizState.done=true;const pct=Math.round((quizState.correct/quizState.questions.length)*100);quizState.reward=recordHasanat(s.number,null,"quiz",pct,pct>=70).earned;renderStudioHeader();}renderStudioBody();},1050);}
+
+function renderOrder(wrap,s){
+  if(!orderState.items.length)initOrderChunk(s,0);const isEn=state.lang==="en",isG=state.gender==="girl",tc=Math.max(1,Math.ceil(s.ayahs.length/orderState.chunkSize));
+  wrap.innerHTML=`<div class="card" style="padding:26px;max-width:760px;margin:0 auto;"><div class="flex-between mb-4"><h3 style="font-size:19px;font-weight:800;">🔢 ${isEn?"Order the Verses":(isG?"رتّبي الآيات بالترتيب الصحيح":"رتّب الآيات بالترتيب الصحيح")}</h3>${tc>1?`<div class="flex-wrap">${Array.from({length:tc},(_,i)=>`<button class="opt-chip ${orderState.chunkIdx===i?"active":""}" style="padding:6px 12px;" onclick="initOrderChunk(getSurah(${s.number}),${i});renderStudioBody();">${i*5+1}–${Math.min(s.numberOfAyahs,(i+1)*5)}</button>`).join("")}</div>`:""}</div>
+  <div class="stack" style="gap:10px;">${orderState.items.map((a,i)=>{const r=orderState.checked&&a.num===orderState.target[i].num,w=orderState.checked&&!r;return`<div class="order-item ${r?"ok":w?"err":""}"><span class="ayah-row-num" style="background:${r?"var(--emerald)":w?"var(--coral)":"var(--gold-halo)"};color:${r||w?"#fff":"#9A6300"};">${i+1}</span><p class="font-quran" dir="rtl" style="flex:1;font-size:24px;">${a.text}</p><div class="flex-wrap" style="gap:6px;"><button class="icon-btn" style="width:38px;height:38px;background:var(--sky-mist);color:#1B6082;border:none;" onclick="playHint(${s.number},${a.num})">🔊</button><button class="arrow-btn" ${orderState.checked||i===0?"disabled":""} onclick="moveOrder(${i},-1)">▲</button><button class="arrow-btn" ${orderState.checked||i===orderState.items.length-1?"disabled":""} onclick="moveOrder(${i},1)">▼</button></div></div>`;}).join("")}</div>
+  <div class="flex-wrap mt-4" style="justify-content:center;">${!orderState.checked?`<button class="btn-emerald" onclick="checkOrder()">✅ ${isEn?"Check Order":"تحقق من الترتيب"}</button>`:`<button class="btn-gold" onclick="initOrderChunk(getSurah(${s.number}),${orderState.chunkIdx});renderStudioBody();">↻ ${isEn?"Retry":"إعادة"}</button>`}</div></div>`;
+}
+function moveOrder(i,d){playClick();const t=i+d;if(t<0||t>=orderState.items.length)return;const a=orderState.items.slice(),[m]=a.splice(i,1);a.splice(t,0,m);orderState.items=a;renderStudioBody();}
+function checkOrder(){const s=getSurah(view.surahNum);orderState.checked=true;let r=0;orderState.items.forEach((it,i)=>{if(it.num===orderState.target[i].num)r++;});orderState.score=Math.round((r/orderState.items.length)*100);if(orderState.score>=60){orderState.reward=recordHasanat(s.number,null,"order",orderState.score,orderState.score===100).earned;renderStudioHeader();}else playTryAgain();renderStudioBody();}
+
+function renderMemory(wrap,s){
+  const sp=state.surahProgress[s.number]||{mastered:[]},isEn=state.lang==="en";
+  wrap.innerHTML=`<div class="stack"><div class="card" style="padding:18px 22px;"><div class="mask-levels">${[["none",isEn?"Show All":"إظهار الكل"],["light",isEn?"Light 40%":"خفيف 40%"],["medium",isEn?"Medium 70%":"متوسط 70%"],["first",isEn?"First Hint":"أول حرفين"],["full",isEn?"Hide All":"إخفاء كامل"]].map(([k,l])=>`<button class="opt-chip ${memoryState.level===k?"active":""}" onclick="playClick();memoryState.level='${k}';memoryState.revealed=new Set();renderStudioBody();">${l}</button>`).join("")}</div></div>
+  ${s.ayahs.map(a=>{const ws=a.text.trim().split(/\s+/);return`<div class="card" style="padding:18px;"><div class="flex-between mb-3"><span class="ayah-row-num" style="background:var(--emerald-mist);color:var(--emerald);">${a.num}</span><div class="flex-wrap"><button class="btn-sky" style="padding:6px 12px;font-size:12px;" onclick="playHint(${s.number},${a.num})">🔊</button><button class="btn-gold" style="padding:6px 14px;font-size:12px;" onclick="recordHasanat(${s.number},${a.num},'memory',100,false);renderStudioHeader();renderStudioBody();">✨ ${isEn?"Memorized (+"+a.hasanat*2+")":"قرأتُها غيباً (+"+a.hasanat*2+")"}</button></div></div><div class="font-quran" dir="rtl" style="font-size:26px;display:flex;flex-wrap:wrap;gap:8px;">${ws.map((w,wi)=>{const key=a.num+"-"+wi,h=(a.num*17+wi*31)%10,m=memoryState.level==="full"||memoryState.level==="first"||(memoryState.level==="light"&&h<4)||(memoryState.level==="medium"&&h<7);if(!m)return`<span>${w}</span>`;const rev=memoryState.revealed.has(key);return`<button class="mask-word ${rev?"revealed":""}" onclick="toggleMask('${key}')">${rev?w:(memoryState.level==="first"?Array.from(w).slice(0,2).join("")+"...":"🙈 ؟؟")}</button>`;}).join("")}</div></div>`;}).join("")}</div>`;
+}
+function toggleMask(k){playClick();if(memoryState.revealed.has(k))memoryState.revealed.delete(k);else memoryState.revealed.add(k);renderStudioBody();}
+
+// REWARDS (NO Share Buttons!)
+function renderRewards(app){
+  const isEn=state.lang==="en",isG=state.gender==="girl",rank=getRankInfo(state.totalHasanat,state.gender,state.lang),chest=state.chestClaimedDate!==todayStr();
+  app.innerHTML=`<div class="stack">
+    <div class="flex-between"><h1 style="font-size:26px;font-weight:800;">🏆 ${isEn?esc(state.name)+"'s Badges & Treasures":"أوسمة وكنوز "+esc(state.name)}</h1><div class="flex-wrap"><button class="btn-soft" style="background:var(--gold-halo);border-color:var(--gold);color:#7D4F00;" onclick="navigate('welcome')">⚙️ ${isEn?"Profile / Lock":"تعديل / قفل"}</button><button class="btn-emerald" style="padding:9px 16px;font-size:13px;" onclick="navigate('home')">${isEn?"Surahs":"السور"}</button></div></div>
+    <div class="rewards-top-grid">
+      <div class="card-gold text-center" style="padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;"><h2 style="font-size:21px;font-weight:800;color:#5E3C00;">🎁 ${isEn?"Daily Treasure Chest":"صندوق الكنز اليومي"}</h2><div style="margin:14px 0;${chest?"animation:gentleFloat 3s ease-in-out infinite;":"opacity:.6;"}">${treasureSvg(124)}</div>${chest?`<button class="btn-emerald" style="width:100%;" onclick="claimChest()">✨ ${isEn?"Open Chest (+500)":"افتح الكنز (+500 حسنة)"}</button>`:`<div class="notice notice-ok" style="width:100%;">✓ ${isEn?"Opened today!":"تم الفتح اليوم 🌟"}</div>`}</div>
+      <div class="card" style="padding:22px;"><h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">🔥 ${isEn?"Daily Missions":"تحديات اليوم"}</h2><div class="stack" style="gap:10px;">${state.challenges.map(ch=>{const t=CHALLENGE_TPLS.find(x=>x.key===ch.key),pct=Math.min(100,Math.round((ch.progress/ch.target)*100));return`<div style="border-radius:16px;padding:14px;border:1px solid ${ch.completed?"var(--gold-sun)":"rgba(15,107,91,0.12)"};background:${ch.claimed?"#F4FBF8":"#FCFBF7"};"><div class="flex-between"><span>${t.icon} <strong>${isEn?t.en:t.ar[state.gender]}</strong></span>${ch.claimed?'<span class="chip-emerald">✓</span>':ch.completed?`<button class="btn-gold" style="padding:5px 12px;font-size:12px;" onclick="claimChallenge('${ch.key}')">+${ch.reward}</button>`:`<span class="chip-gold">+${ch.reward}</span>`}</div><div class="prog-track mt-2"><div class="prog-fill" style="width:${pct}%;"></div></div></div>`;}).join("")}</div></div>
+    </div>
+    <section class="card" style="padding:22px;"><h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">🌟 ${isEn?"Rank Journey":"رحلة الرتب"}</h2><div class="ranks-grid">${RANKS.map(r=>`<div class="rank-card ${rank.curId===r.id?"current":state.totalHasanat>=r.min?"reached":""}"><div style="font-size:30px;">${r.icon}</div><div style="font-size:12px;font-weight:800;">${r[state.lang][state.gender]}</div><div style="font-size:11px;color:#9A6300;">${fmt(r.min)}</div></div>`).join("")}</div></section>
+    <section class="card" style="padding:22px;"><h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">🎖️ ${isEn?"Badges":"أوسمة الإنجاز"} (${state.unlockedBadges.length}/${BADGES.length})</h2><div class="badges-grid">${BADGES.map(b=>{const on=state.unlockedBadges.includes(b.key);return`<div class="badge-card ${on?"unlocked":""}"><div style="font-size:36px;">${b.icon}</div><div style="font-size:13px;font-weight:800;margin-top:4px;">${b[state.lang][state.gender]}</div><div class="text-muted" style="font-size:11px;margin-top:3px;">${b[state.lang].d}</div></div>`;}).join("")}</div></section>
+    <section class="card" style="padding:22px;"><div class="flex-between mb-2"><h2 style="font-size:18px;font-weight:800;">🪙 ${isEn?"Recent Activity":"سجل الحسنات الأخير"}</h2><button class="btn-soft" style="color:#B8472F;font-size:12px;" onclick="if(confirm('Reset all progress?')){localStorage.removeItem(STORAGE_KEY);state=defaultState();syncDraft();view.page='welcome';updateHeader(false);render();}">${isEn?"Reset Progress":"تصفير التقدم"}</button></div>${state.events.length?state.events.map(ev=>`<div class="log-row"><strong>${esc(ev.note)}</strong><span class="chip-gold">+${fmt(ev.hasanat)} ✨</span></div>`).join(""):`<p class="text-muted text-center" style="padding:20px;">${isEn?"No activity yet — pick a Surah to begin!":"لم تبدأ بعد — اختر سورة لتبدأ الرحلة!"}</p>`}</section>
+  </div>`;
+}
+
+(function boot(){
+  syncDraft();
+  if(isUnlocked()){
+    const h=window.location.hash.replace("#","");
+    if(h==="welcome")view.page="welcome";
+    else if(h==="rewards")view.page="rewards";
+    else if(h.startsWith("surah-")){const pts=h.split("-"),n=Number(pts[1]),m=["listen","recite","quiz","order","memory"].includes(pts[2])?pts[2]:"listen";if(getSurah(n)){view.page="surah";view.surahNum=n;view.mode=m;initQuiz(getSurah(n));initOrderChunk(getSurah(n),0);}}
+    else view.page="home";
+  } else { view.page="welcome"; }
+  updateHeader(false); render();
+})();
+</script>
+</body>
+</html>
